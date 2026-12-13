@@ -15,7 +15,7 @@ Guidance for Claude Code when working in this repository.
 ## Project status
 - [x] Phase 0 — Plan written in this file
 - [x] Phase 1 — Scaffold, theme (dark/light), layout, navigation, home page
-- [ ] Phase 2 — Step engine + the 4 sorts + comparison page + tests
+- [x] Phase 2 — Step engine + the 4 sorts + comparison page + tests
 - [ ] Phase 3 — Pointers & arrays chapter
 - [ ] Phase 4 — Complexity chapter
 - [ ] Phase 5 — Linked lists & stacks chapter
@@ -135,7 +135,7 @@ tests/                  algorithms.test.ts
 ## Commands (once scaffolded)
 - `npm run dev` — dev server (`npm run dev -- -H 0.0.0.0` to test from a real phone on the LAN)
 - `npm run lint` — ESLint
-- `npm run test` — vitest (algorithm frame generators; added in phase 2)
+- `npm test` — vitest (algorithm frame generators)
 - `npm run build` — production build
 
 ## Next.js 16 notes (learned in phase 1)
@@ -145,6 +145,16 @@ tests/                  algorithms.test.ts
 - Pages are kept alive with React `<Activity>` (up to 3 routes, hidden with display:none): reset transient UI (menus, dialogs) on navigation (`Link onNavigate`) and use `useId` for DOM ids.
 - A string constant imported by a Server Component must not live in a `"use client"` file (it would become a client reference).
 - Do not put a `position: fixed` element inside an element with `backdrop-filter` (it becomes the containing block): the phone menu sits outside `<header>`.
+
+## Phase 2 notes (step engine)
+- Sort generators live in `src/lib/algorithms/` (`selection.ts`, `insertion.ts`, `bubble.ts`, `merge.ts`, shared `types.ts`, `runSort` in `index.ts`). A `Frame` holds the array as `Slot[]` (items with stable ids, or `null` for an empty slot), marks, pointers, the active pseudo-code line id, a French message, stats, and optionally `key` (insertion), `merge` (T1 + call tree), `checkpoint` (a step from the slides) and `question` (predict mode).
+- Lesson content (principle, pseudo-code / C++ listings with line ids, complexity, pros/cons, QCM) is in `src/content/tris.ts`. Code lines are `[lineId | null, text]`; a frame's `line` highlights every line with that id.
+- Player: `useStepPlayer` + `usePlayerKeys` (`src/components/player/`). Mount the player with a `key` derived from the input so it resets (no setState in effects).
+- Views: `ArrayViz` (boxes, motion `layoutId`, used on lesson pages) and `BarsViz` (race page; explicit x/y/height animation, because shared-layout animations get stuck when frames change every ~60 ms).
+- Sort pages are four static folders (`src/app/tris/{selection,insertion,bulles,fusion}`) sharing `SortLessonPage`: `dynamicParams` is not available with Cache Components.
+- Bubble sort follows the slide-24 code (always n-1 passes); the "version optimisée" toggle stops after a pass without swaps. Merge sort follows the pseudo-code split `mil = (deb+fin)/2` (4+3 for 7 elements), not the 3+4 drawing of slide 29; the lesson says so.
+- Tests: `npm test` (vitest, config `vitest.config.mts`). They check the intermediate arrays against the slides. `@types/node` is pinned to 22 to match Node 22 (vitest peer dependency).
+- Grids that contain code (`<pre>`) must use `grid-cols-1` / `min-w-0` on phones, or long lines widen the page.
 
 ## Visual checks
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.
