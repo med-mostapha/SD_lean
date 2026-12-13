@@ -19,6 +19,7 @@ export function StackView({
   title = "P",
   emptyText = "pile vide",
   width = "w-44",
+  topLabel = true,
 }: {
   items: StackItem[];
   marks?: Record<string, StackMark>;
@@ -26,6 +27,8 @@ export function StackView({
   title?: string;
   emptyText?: string;
   width?: string;
+  /** "← sommet" label on the right of the top item (off when piles sit side by side). */
+  topLabel?: boolean;
 }) {
   const reduce = useReducedMotion();
   const shown = [...items].reverse();
@@ -57,11 +60,11 @@ export function StackView({
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduce ? undefined : { opacity: 0, y: -40 }}
                 transition={{ duration: 0.35 }}
-                className={`relative rounded-lg border-2 px-3 py-2 text-center transition-colors ${itemCls[marks[it.id] ?? "none"]}`}
+                className={`relative rounded-lg border-2 ${topLabel ? "px-3" : "px-1 sm:px-3"} py-2 text-center transition-colors ${itemCls[marks[it.id] ?? "none"]}`}
               >
-                <span className="font-mono text-base font-semibold">{it.label}</span>
+                <span className={`font-mono font-semibold ${topLabel ? "text-base" : "text-sm sm:text-base"}`}>{it.label}</span>
                 {it.sub && <span className="block font-mono text-[11px] text-muted">{it.sub}</span>}
-                {k === 0 && <span className="absolute top-1/2 left-full ml-2 -translate-y-1/2 text-xs whitespace-nowrap text-ptr">← sommet</span>}
+                {k === 0 && topLabel && <span className="absolute top-1/2 left-full ml-2 -translate-y-1/2 text-xs whitespace-nowrap text-ptr">← sommet</span>}
               </motion.div>
             ))}
           </AnimatePresence>

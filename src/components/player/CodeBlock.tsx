@@ -27,7 +27,8 @@ export function CodeBlock({
     const box = boxRef.current;
     const el = box?.querySelector<HTMLElement>("[data-active='true']");
     if (!box || !el) return;
-    const top = el.offsetTop - box.offsetTop;
+    // Position of the line inside the scrolling box (offsetTop depends on the offset parent, which changes with the layout).
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
     if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) {
       box.scrollTo({ top: top - box.clientHeight / 3, behavior: "smooth" });
     }

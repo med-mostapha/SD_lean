@@ -9,6 +9,7 @@ const tabs: { id: LoopKind; label: string }[] = [
   { id: "simple", label: "Une boucle" },
   { id: "double", label: "Deux boucles" },
   { id: "triangle", label: "Tri par sélection" },
+  { id: "inclusif", label: "j ≤ i" },
 ];
 
 function CountView({ f }: { f: CountFrame }) {
@@ -18,7 +19,8 @@ function CountView({ f }: { f: CountFrame }) {
   const counted = new Set(f.cells.map(([i, j]) => `${i}-${j}`));
   const current = f.cells.length ? f.cells[f.cells.length - 1] : null;
   const isCurrent = (i: number, j: number) => current !== null && current[0] === i && current[1] === j && f.j !== null;
-  const inSpace = (i: number, j: number) => (kind === "triangle" ? j > i && i < n - 1 : true);
+  const inSpace = (i: number, j: number) => (kind === "triangle" ? j > i && i < n - 1 : kind === "inclusif" ? j <= i : true);
+  const b = f.base;
   const opCls = kind === "triangle" ? "bg-cmp/70 border-cmp" : "bg-fg/25 border-fg/40";
 
   return (
@@ -46,13 +48,13 @@ function CountView({ f }: { f: CountFrame }) {
           <span />
           {Array.from({ length: cols }, (_, j) => (
             <span key={j} className="text-center font-mono text-[10px] text-muted">
-              j={j}
+              j={j + b}
             </span>
           ))}
           <span />
           {Array.from({ length: rows }, (_, i) => (
             <Row key={i}>
-              <span className={`font-mono text-[10px] ${f.i === i ? "font-semibold text-active" : "text-muted"}`}>i={i}</span>
+              <span className={`font-mono text-[10px] ${f.i === i ? "font-semibold text-active" : "text-muted"}`}>i={i + b}</span>
               {Array.from({ length: cols }, (_, j) => {
                 const cls = !inSpace(i, j)
                   ? "border-transparent bg-line/70"
@@ -71,12 +73,12 @@ function CountView({ f }: { f: CountFrame }) {
 
       <div className="flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
         <div>
-          <p className="text-[11px] text-muted">{kind === "triangle" ? "Comparaisons" : "Opérations"}</p>
+          <p className="text-[11px] text-muted">{kind === "triangle" ? "Comparaisons" : kind === "inclusif" ? "Exécutions de cout" : "Opérations"}</p>
           <p className="font-mono text-3xl font-semibold tabular-nums">{f.count}</p>
         </div>
         <div className="font-mono text-sm text-muted">
-          {f.i !== null && <span className="mr-3">i = {f.i}</span>}
-          {f.j !== null && <span>j = {f.j}</span>}
+          {f.i !== null && <span className="mr-3">i = {f.i + b}</span>}
+          {f.j !== null && <span>j = {f.j + b}</span>}
         </div>
         {kind !== "simple" && f.perRow.some((r) => r > 0) && (
           <p className="w-full font-mono text-xs text-muted">
@@ -94,7 +96,16 @@ function Row({ children }: { children: React.ReactNode }) {
 }
 
 /** Count the operations of a loop step by step: one loop, two loops, the selection sort (slide 11). */
-export function CountLab({ initial = "simple", only }: { initial?: LoopKind; only?: LoopKind[] }) {
+export function CountLab({
+  initial = "simple",
+  only,
+  progress = true,
+}: {
+  initial?: LoopKind;
+  only?: LoopKind[];
+  /** Mark the complexity lesson parts as done (off outside the chapter). */
+  progress?: boolean;
+}) {
   const [kind, setKind] = useState<LoopKind>(initial);
   const [n, setN] = useState(5);
   const frames = useMemo(() => countLoop(kind, n), [kind, n]);
@@ -136,9 +147,9 @@ export function CountLab({ initial = "simple", only }: { initial?: LoopKind; onl
         key={`${kind}-${n}`}
         frames={frames}
         code={loopCode[kind]}
-        console={false}
+        console={kind === "inclusif"}
         render={(f) => <CountView f={f} />}
-        done={{ chapter: "complexite", section: kind === "triangle" ? "escalier" : "boucles" }}
+        done={progress ? { chapter: "complexite", section: kind === "triangle" ? "escalier" : "boucles" } : undefined}
         legend={
           <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
             <li className="flex items-center gap-1.5">
@@ -149,10 +160,10 @@ export function CountLab({ initial = "simple", only }: { initial?: LoopKind; onl
               <span className={`size-3 rounded-sm border ${kind === "triangle" ? "border-cmp bg-cmp/70" : "border-fg/40 bg-fg/25"}`} />
               {kind === "triangle" ? "comparaison déjà faite" : "opération déjà comptée"}
             </li>
-            {kind === "triangle" && (
+            {(kind === "triangle" || kind === "inclusif") && (
               <li className="flex items-center gap-1.5">
                 <span className="size-3 rounded-sm bg-line/70" />
-                pas de comparaison (j ≤ i)
+                {kind === "triangle" ? "pas de comparaison (j ≤ i)" : "pas d'exécution (j > i)"}
               </li>
             )}
           </ul>

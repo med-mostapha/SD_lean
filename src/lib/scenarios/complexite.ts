@@ -5,7 +5,7 @@ import type { Question } from "@/lib/algorithms/types";
  * Slide 11 (tri par sélection): (n-1) + (n-2) + … + 1 = n(n-1)/2 comparisons.
  */
 
-export type LoopKind = "simple" | "double" | "triangle";
+export type LoopKind = "simple" | "double" | "triangle" | "inclusif";
 
 export type CountFrame = {
   kind: LoopKind;
@@ -18,8 +18,12 @@ export type CountFrame = {
   cells: [number, number][];
   /** Operations done by each tour of the outer loop (i). */
   perRow: number[];
+  /** First value of i and j in the code (0, or 1 for the devoir loop). Cells stay 0-based. */
+  base: 0 | 1;
   line: number | null;
   message: string;
+  /** cout lines (devoir loop). */
+  output?: string[];
   question?: Question;
 };
 
@@ -41,30 +45,42 @@ export const loopCode: Record<LoopKind, string[]> = {
     "    for (int j = i + 1; j < n; j++)",
     "        if (T[j] < T[min]) // 1 comp.",
   ],
+  inclusif: [
+    "void fonc(int n){",
+    "    for(int i=1; i<=n; i++){",
+    "        for(int j=1; j<=i; j++){",
+    "            cout<<i<<\",\"<<j<<endl;",
+    "        }",
+    "    }",
+    "}",
+  ],
 };
 
 export const loopTotal: Record<LoopKind, (n: number) => number> = {
   simple: (n) => n,
   double: (n) => n * n,
   triangle: (n) => (n * (n - 1)) / 2,
+  inclusif: (n) => (n * (n + 1)) / 2,
 };
 
 export const loopFormula: Record<LoopKind, string> = {
   simple: "n",
   double: "n × n = n²",
   triangle: "(n-1) + (n-2) + … + 1 = n(n-1)/2",
+  inclusif: "1 + 2 + … + n = n(n+1)/2",
 };
 
 export const loopOrder: Record<LoopKind, string> = {
   simple: "Θ(n)",
   double: "Θ(n²)",
   triangle: "Θ(n²)",
+  inclusif: "Θ(n²)",
 };
 
 /** Distinct wrong answers around the right total, for the "predict" question. */
 function totalOptions(kind: LoopKind, n: number) {
   const right = loopTotal[kind](n);
-  const cands = [n, n * n, (n * (n - 1)) / 2, 2 * n, n - 1, n * (n - 1)].filter((v) => v !== right);
+  const cands = [n, n * n, (n * (n - 1)) / 2, (n * (n + 1)) / 2, 2 * n, n - 1].filter((v) => v !== right);
   const opts = [...new Set([right, ...cands])].slice(0, 4).sort((a, b) => a - b);
   return { options: opts.map(String), answer: opts.indexOf(right) };
 }
@@ -74,9 +90,20 @@ export function countLoop(kind: LoopKind, n: number): CountFrame[] {
   const cells: [number, number][] = [];
   const outer = kind === "triangle" ? n - 1 : n;
   const perRow: number[] = Array(outer).fill(0);
+  const base = kind === "inclusif" ? 1 : 0;
+  const output: string[] = [];
   let count = 0;
-  const push = (f: Omit<CountFrame, "kind" | "n" | "cells" | "perRow" | "count">) =>
-    frames.push({ kind, n, count, cells: cells.map((c) => [...c] as [number, number]), perRow: [...perRow], ...f });
+  const push = (f: Omit<CountFrame, "kind" | "n" | "cells" | "perRow" | "count" | "base" | "output">) =>
+    frames.push({
+      kind,
+      n,
+      count,
+      base,
+      cells: cells.map((c) => [...c] as [number, number]),
+      perRow: [...perRow],
+      ...(kind === "inclusif" ? { output: [...output] } : {}),
+      ...f,
+    });
 
   const opts = totalOptions(kind, n);
   push({
@@ -88,9 +115,11 @@ export function countLoop(kind: LoopKind, n: number): CountFrame[] {
         ? `On compte les opérations élémentaires de la boucle pour n = ${n}. Chaque passage dans le corps de la boucle coûte 1 opération.`
         : kind === "double"
           ? `Deux boucles imbriquées, n = ${n} : pour chaque i, la boucle sur j fait n tours.`
-          : `La boucle du tri par sélection, n = ${n} : pour chaque i, on compare T[j] à T[min] pour j de i+1 à n-1.`,
+          : kind === "inclusif"
+            ? `fonc(${n}) : i va de 1 à ${n}, et pour chaque i, j va de 1 à i. Chaque passage affiche une ligne « i,j ».`
+            : `La boucle du tri par sélection, n = ${n} : pour chaque i, on compare T[j] à T[min] pour j de i+1 à n-1.`,
     question: {
-      prompt: `Combien d'opérations au total pour n = ${n} ?`,
+      prompt: kind === "inclusif" ? `Combien de fois cout est-il exécuté pour n = ${n} ?` : `Combien d'opérations au total pour n = ${n} ?`,
       options: opts.options,
       answer: opts.answer,
       explain: `Total = ${loopFormula[kind]} = ${loopTotal[kind](n)}.`,
@@ -106,7 +135,8 @@ export function countLoop(kind: LoopKind, n: number): CountFrame[] {
       continue;
     }
     const from = kind === "triangle" ? i + 1 : 0;
-    const tours = n - from;
+    const to = kind === "inclusif" ? i + 1 : n;
+    const tours = to - from;
     push({
       i,
       j: null,
@@ -114,12 +144,19 @@ export function countLoop(kind: LoopKind, n: number): CountFrame[] {
       message:
         kind === "triangle"
           ? `${i + 1}${i === 0 ? "er" : "e"} tour (i = ${i}) : j va de ${from} à ${n - 1}, soit n-${i + 1} = ${tours} comparaison${tours > 1 ? "s" : ""}.`
-          : `i = ${i} : la boucle sur j va faire n = ${n} tours.`,
+          : kind === "inclusif"
+            ? `i = ${i + 1} : j va de 1 à ${i + 1}, soit ${tours} ligne${tours > 1 ? "s" : ""}.`
+            : `i = ${i} : la boucle sur j va faire n = ${n} tours.`,
     });
-    for (let j = from; j < n; j++) {
+    for (let j = from; j < to; j++) {
       count++;
       perRow[i]++;
       cells.push([i, j]);
+      if (kind === "inclusif") {
+        output.push(`${i + 1},${j + 1}`);
+        push({ i, j, line: 3, message: `i = ${i + 1}, j = ${j + 1} : cout affiche « ${i + 1},${j + 1} ». Total : ${count}.` });
+        continue;
+      }
       push({ i, j, line: 3, message: `i = ${i}, j = ${j} : 1 ${kind === "triangle" ? "comparaison" : "opération"}. Total : ${count}.` });
     }
   }
@@ -132,7 +169,9 @@ export function countLoop(kind: LoopKind, n: number): CountFrame[] {
     message:
       kind === "simple"
         ? `Fin : ${total} opérations, autant que d'éléments. Le coût est proportionnel à n : ${loopOrder[kind]}.`
-        : kind === "double"
+        : kind === "inclusif"
+          ? `Fin : ${perRow.join(" + ")} = n(n+1)/2 = ${n}×${n + 1}/2 = ${total} lignes. La diagonale (j = i) est comptée, contrairement au tri par sélection (n(n-1)/2).`
+          : kind === "double"
           ? `Fin : n × n = ${n} × ${n} = ${total} opérations. Doubler n multiplie le coût par 4 : ${loopOrder[kind]}.`
           : `Fin : ${perRow.join(" + ")} = n(n-1)/2 = ${n}×${n - 1}/2 = ${total} comparaisons. C'est la moitié du carré : O(n²) dans tous les cas.`,
   });

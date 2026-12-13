@@ -5,7 +5,7 @@ import type { Question } from "@/lib/algorithms/types";
  * Nodes are listed in chain order: each node's `next` is the node displayed right after it (or NULL).
  */
 
-export type NodeMark = "active" | "new" | "read" | "freed";
+export type NodeMark = "active" | "new" | "read" | "freed" | "lost";
 
 export type LNode = {
   id: string;
@@ -14,6 +14,8 @@ export type LNode = {
   val: number | null;
   /** id of the next node, null = NULL, undefined = not set yet ("?"). */
   next: string | null | undefined;
+  /** Doubly linked lists only: id of the previous node (same conventions). Absent for simple lists. */
+  prev?: string | null;
 };
 
 /** A pointer variable outside the list (tête, L, P, Q, p, nouveau…). undefined = not initialized. */
@@ -24,7 +26,7 @@ export type ListFrame = {
   ptrs: ListPtr[];
   marks: Record<string, NodeMark>;
   /** Field just written. */
-  cell?: { id: string; field: "val" | "next" };
+  cell?: { id: string; field: "val" | "next" | "prev" };
   /** Name of the link field: suiv (lists) or prec (stacks). */
   link: "suiv" | "prec";
   line: number | null;

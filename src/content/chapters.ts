@@ -208,5 +208,6 @@ export const lessonOf = (slug: ChapterSlug, lesson: string) => chapter(slug).les
 export const navLinks = [
   { href: "/", label: "Accueil" },
   ...chapters.map((c) => ({ href: c.href, label: c.short })),
+  { href: "/annales", label: "Annales" },
   { href: "/quiz", label: "Quiz" },
 ];
