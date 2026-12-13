@@ -19,8 +19,9 @@ Guidance for Claude Code when working in this repository.
 - [x] Phase 3 — Pointers & arrays chapter
 - [x] Phase 4 — Complexity chapter
 - [x] Phase 5 — Linked lists & stacks chapter
-- [ ] Phase 6 — QCM / quizzes / exam mode / progress
-- [ ] Phase 7 — Finishing: responsive, accessibility, reduced motion, production build
+- [x] Phase 6 — Annales: past devoirs (corrections, animations, mode devoir)
+- [ ] Phase 7 — QCM bank / quizzes / exam mode / progress
+- [ ] Phase 8 — Finishing: responsive, accessibility, reduced motion, production build
 
 ## Plan — SD_learn, an animated Next.js site for learning data structures
 
@@ -123,8 +124,9 @@ tests/                  algorithms.test.ts
 3. Pointers & arrays chapter
 4. Complexity chapter
 5. Linked lists & stacks chapter
-6. QCM / quizzes / exam mode / progress
-7. Finishing: responsive layout, accessibility, reduced motion, production build
+6. Annales (past devoirs; exams from `cours/exams/` later)
+7. QCM / quizzes / exam mode / progress
+8. Finishing: responsive layout, accessibility, reduced motion, production build
 
 ### Verification
 - `vitest`: each generator ends on a sorted array, and the **intermediate states match the course slides exactly** (e.g. selection, step 2 = `[2,4,25,30,10,17,12]`; bubble sort stops at pass 5)
@@ -185,6 +187,14 @@ tests/                  algorithms.test.ts
 - Scenarios: `src/lib/scenarios/linkedList.ts` (`ListScene` builder → `ListFrame`: nodes in chain order, pointer variables, marks, written cell; `consScenario`, `parcoursScenario`, `applyListOp`, `ax` (axioms), `empilerScenario`, `depilerScenario`), `src/lib/scenarios/stack.ts` (`StackFrame`; `lifoScenario`, `pileExempleScenario`, `callStackScenario`, `stackOp`). Tests in `tests/listes-piles.test.ts` (slide values, every link points at the next displayed node).
 - Views: `components/listes/ListView` (vertical chain on phones, horizontal from md; addresses, pointer tags, pointer variables with the address they hold), `StackView` (bottom-up pile, sommet label, popped item leaves upwards), `ListOpsLab`, `Axioms`, `StackLab`, `Scenarios` (`ListScenario`, `StackScenario`).
 - `ScenarioPlayer` / `CodeBlock` / `Code` take `lang` ("cpp" | "pseudo"); the highlighter knows NULL, typedef, Place / Liste / Pile and Entrée / Sortie / Alors.
+
+## Phase 6 notes (annales)
+- Sources: `cours/devoirs/` (CC 2023-2024 subject + official correction, CC 2024-2025 subject without correction); exams will come in `cours/exams/`. The PDFs are scans: statements are **retyped**. **Never show scans, handwriting or full student names** (the CC-25 student is "Aicha Ahmed", `CC25_NOM`).
+- Content model `src/content/annales/types.ts`: `Annale` → `Exercise` → `AQuestion` (`prompt`, `hint`, `official`, `fixed: { why, solution }`, `proposed`, `demo`, `review`), made of `Block`s (p / code / list / table / out / note / figure; inline code between backticks). One file per paper (`cc-2024.ts`, `cc-2025.ts`), listed in `index.ts`. **Adding a paper = one content file + one static folder `src/app/annales/<slug>/page.tsx`** rendering `<AnnalePage a={annale(slug)} />`; `kind: "examen"` puts it in the "Examens" group of `/annales`.
+- Corrections: tab "Corrigé officiel" (with a warning when a fix exists), "Version corrigée" (the official one has a mistake: CC-24 ex 2 lines 2–3, ex 3c), "Corrigé proposé (non officiel)" when there is no correction. Proposed C++ was compiled and fuzz-tested with g++.
+- Scenarios `src/lib/scenarios/annales/`: `structs.ts` (StructFrame, the two "qu'affiche" programs; outputs checked with g++), `ldc.ts` (sorted doubly-linked insertion: fixed version vs replay of the official code, 4 cases), `pileGenre.ts` (Tri_par_Genre2 with P1 / P3 / P2), `ldcCirculaire.ts` (sorted circular doubly list with tête / Mil / parité: parité = 1 when n is even, Mil at rank ⌊(n−1)/2⌋, O(1) Mil update), `football.ts` (bonus ex 5 helpers, assumptions written on the page). `countLoop("inclusif")` is the j ≤ i loop (n(n+1)/2). Tests in `tests/annales.test.ts`.
+- `ListView` handles doubly linked (`prev` in the nodes: prec | val | suiv, ⇄ arrows) and circular lists (caption under the chain); mark `lost` = node no longer reachable.
+- Components `src/components/annales/`: `AnnalePage` (header, Mode devoir: countdown, hints / corrections / animations hidden, drafts; "Terminer" reveals them), `QuestionCard` (self-check Réussi / À revoir), `Demos`, `StructView`, `CircularLab`, `Figures` (figures redrawn, never scanned), `Blocks`, `PaperCard`. Self-check progress: `src/lib/annales-progress.ts` (localStorage `sdlearn:annales`).
 
 ## Visual checks
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.

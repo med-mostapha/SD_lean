@@ -69,6 +69,16 @@ export default function Home() {
         <div className="mt-6">
           <ChapterCards />
         </div>
+        <Link
+          href="/annales"
+          className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 transition-colors hover:border-muted"
+        >
+          <span>
+            <span className="font-semibold">Annales</span>
+            <span className="text-muted"> · les devoirs des années précédentes, corrigés et animés</span>
+          </span>
+          <span aria-hidden className="text-muted">→</span>
+        </Link>
       </section>
 
       {/* Method: plain numbered list */}
