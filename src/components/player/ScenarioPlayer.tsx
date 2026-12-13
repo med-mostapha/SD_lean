@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { ChapterSlug } from "@/content/chapters";
 import { markSectionDone } from "@/lib/progress";
 import { Toggle } from "@/components/ui/Toggle";
+import type { CodeLang } from "@/lib/highlight";
 import { CodeBlock, type CodeLineSpec } from "./CodeBlock";
 import { PlayerControls } from "./PlayerControls";
 import { PredictPrompt } from "./PredictPrompt";
@@ -21,6 +22,9 @@ export type ScenarioFrame = StepFrame & {
 type Props<F extends ScenarioFrame> = {
   frames: F[];
   code: CodeLineSpec[];
+  /** Language of the listing (C++ by default, or the course pseudo-code). */
+  lang?: CodeLang;
+  codeTitle?: string;
   render: (frame: F) => React.ReactNode;
   legend?: React.ReactNode;
   /** Progress: section marked as done when the last step is reached. */
@@ -52,7 +56,7 @@ function Console({ lines }: { lines: string[] }) {
   );
 }
 
-function Inner<F extends ScenarioFrame>({ frames, code, render, legend, done, console: showConsole = true, keys, autoplay, predict }: Props<F> & { predict: boolean }) {
+function Inner<F extends ScenarioFrame>({ frames, code, lang, codeTitle, render, legend, done, console: showConsole = true, keys, autoplay, predict }: Props<F> & { predict: boolean }) {
   const p = useStepPlayer(frames, { predict, autoplay });
   const f = p.frame;
   const swipe = useSwipe(p.next, p.prev);
@@ -91,7 +95,7 @@ function Inner<F extends ScenarioFrame>({ frames, code, render, legend, done, co
         <PredictPrompt p={p} />
       </div>
       <div className="min-w-0 space-y-3 lg:sticky lg:top-20 lg:self-start">
-        <CodeBlock lines={code} active={f.line} />
+        <CodeBlock lines={code} active={f.line} lang={lang} title={codeTitle} />
         {showConsole && <Console lines={f.output ?? []} />}
         {legend}
       </div>

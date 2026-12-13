@@ -1,3 +1,4 @@
+import type { CodeLang } from "@/lib/highlight";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CodeText } from "./CodeText";
@@ -102,12 +103,12 @@ export function Retenir({ title = "À retenir", children }: { title?: string; ch
   );
 }
 
-/** Static code listing (C++). */
-export function Code({ children }: { children: string }) {
+/** Static code listing (C++ by default, or the course pseudo-code). */
+export function Code({ children, lang = "cpp" }: { children: string; lang?: CodeLang }) {
   return (
     <pre className="max-w-3xl overflow-x-auto rounded-xl border border-line bg-bg px-4 py-3 font-mono text-[13px] leading-6">
       {children.split("\n").map((line, k) => (
-        <div key={k}>{line ? <CodeText text={line} /> : " "}</div>
+        <div key={k}>{line ? <CodeText text={line} lang={lang} /> : " "}</div>
       ))}
     </pre>
   );

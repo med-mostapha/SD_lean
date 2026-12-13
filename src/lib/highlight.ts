@@ -7,18 +7,18 @@ export type TokenKind = "kw" | "type" | "var" | "fn" | "num" | "str" | "com" | "
 export type Token = { text: string; kind: TokenKind };
 export type CodeLang = "cpp" | "pseudo";
 
-const CPP_TYPES = new Set(["int", "double", "float", "char", "bool", "void", "long", "short", "unsigned", "const", "auto", "string", "size_t"]);
+const CPP_TYPES = new Set(["int", "double", "float", "char", "bool", "void", "long", "short", "unsigned", "const", "auto", "string", "size_t", "Place", "Liste", "Pile"]);
 const CPP_KEYWORDS = new Set([
   "for", "while", "do", "if", "else", "return", "break", "continue", "switch", "case", "default",
-  "new", "delete", "nullptr", "true", "false", "struct", "class", "using", "namespace", "include", "sizeof",
+  "new", "delete", "nullptr", "NULL", "typedef", "true", "false", "struct", "class", "using", "namespace", "include", "sizeof",
 ]);
 
 const PSEUDO_KEYWORDS = new Set([
   "Pour", "à", "faire", "FinPour", "Si", "alors", "Sinon", "FinSi", "Tant", "que", "TantQue", "FinTantQue",
   "Répéter", "Jusqu", "Procédure", "Fonction", "Retourner", "retourner", "Début", "Fin", "Var", "et", "ou", "non",
-  "sortir", "vrai", "faux", "Algorithme", "Variables",
+  "sortir", "vrai", "faux", "Algorithme", "Variables", "Alors", "Entrée", "Sortie", "NULL", "erreur", "VRAI", "FAUX",
 ]);
-const PSEUDO_TYPES = new Set(["entier", "réel", "booléen", "caractère", "tableau", "Entier", "Réel", "Booléen", "Tableau"]);
+const PSEUDO_TYPES = new Set(["entier", "réel", "booléen", "caractère", "tableau", "Entier", "Réel", "Booléen", "Tableau", "Liste", "Place", "Pile", "pile", "Élément"]);
 
 const ID = /^[A-Za-z_À-ÿ][\wÀ-ÿ]*/;
 

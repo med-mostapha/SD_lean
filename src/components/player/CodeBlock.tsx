@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { CodeText } from "@/components/ui/CodeText";
+import type { CodeLang } from "@/lib/highlight";
 
 export type CodeLineSpec = string | [string | null, string];
 
@@ -9,7 +10,17 @@ export type CodeLineSpec = string | [string | null, string];
  * A C++ listing with the active line highlighted.
  * Lines are plain strings (active = line index) or [id, text] pairs (active = id).
  */
-export function CodeBlock({ lines, active, title = "C++" }: { lines: CodeLineSpec[]; active: number | string | null; title?: string }) {
+export function CodeBlock({
+  lines,
+  active,
+  title,
+  lang = "cpp",
+}: {
+  lines: CodeLineSpec[];
+  active: number | string | null;
+  title?: string;
+  lang?: CodeLang;
+}) {
   const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,7 +35,7 @@ export function CodeBlock({ lines, active, title = "C++" }: { lines: CodeLineSpe
 
   return (
     <div className="glass overflow-hidden rounded-xl">
-      <p className="border-b border-line px-3 py-2 text-xs font-medium text-muted">{title}</p>
+      <p className="border-b border-line px-3 py-2 text-xs font-medium text-muted">{title ?? (lang === "cpp" ? "C++" : "Pseudo-code")}</p>
       <div ref={boxRef} className="relative max-h-80 overflow-auto py-2">
         <pre className="font-mono text-[12px] leading-6 sm:text-[13px]">
           {lines.map((l, k) => {
@@ -39,7 +50,7 @@ export function CodeBlock({ lines, active, title = "C++" }: { lines: CodeLineSpe
                 <span aria-hidden className="w-8 shrink-0 pr-2 text-right text-[11px] opacity-50 select-none">
                   {k + 1}
                 </span>
-                {text ? <CodeText text={text} /> : " "}
+                {text ? <CodeText text={text} lang={lang} /> : " "}
               </div>
             );
           })}
