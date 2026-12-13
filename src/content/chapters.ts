@@ -34,11 +34,37 @@ export const chapters: Chapter[] = [
     short: "Complexité",
     description:
       "Mesurer le coût d'un algorithme : compter les opérations, notations O, Θ, Ω, meilleur et pire cas.",
-    // Provisional: refined when the chapter is built (phase 4).
     lessons: [
-      { slug: "compter", title: "Compter les opérations", href: "/complexite", parts: [{ id: "compter", title: "Compter les opérations" }], qcm: true },
-      { slug: "notations", title: "Notations O, Θ, Ω et cas", href: "/complexite", parts: [{ id: "notations", title: "Notations" }], qcm: true },
-      { slug: "croissance", title: "Courbes de croissance", href: "/complexite", parts: [{ id: "croissance", title: "Courbes" }], qcm: true },
+      {
+        slug: "compter",
+        title: "Compter les opérations",
+        href: "/complexite/compter",
+        parts: [
+          { id: "boucles", title: "Boucle simple et boucles imbriquées" },
+          { id: "escalier", title: "Le tri par sélection : n(n-1)/2" },
+        ],
+        qcm: true,
+      },
+      {
+        slug: "notations",
+        title: "Notations O, Ω, Θ et cas",
+        href: "/complexite/notations",
+        parts: [
+          { id: "notations", title: "Les trois notations" },
+          { id: "cas", title: "Meilleur, moyen et pire cas" },
+        ],
+        qcm: true,
+      },
+      {
+        slug: "croissance",
+        title: "Croissance et récapitulatif",
+        href: "/complexite/croissance",
+        parts: [
+          { id: "courbes", title: "Courbes de croissance" },
+          { id: "course", title: "La course des algorithmes" },
+        ],
+        qcm: true,
+      },
     ],
     accent: "cmp",
   },
