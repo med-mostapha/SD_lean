@@ -30,6 +30,12 @@
   --tok-str: #a31515;
   --tok-com: #008000;
   --tok-op: #3b3b3b;
+  /* Chart series (validated categorical order, light surface) */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
   color-scheme: light;
 }
 
@@ -57,6 +63,12 @@
   --tok-str: #ce9178;
   --tok-com: #6a9955;
   --tok-op: #d4d4d4;
+  /* Chart series (same hues stepped for the dark surface) */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
   color-scheme: dark;
 }
 

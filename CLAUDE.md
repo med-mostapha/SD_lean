@@ -17,7 +17,7 @@ Guidance for Claude Code when working in this repository.
 - [x] Phase 1 — Scaffold, theme (dark/light), layout, navigation, home page
 - [x] Phase 2 — Step engine + the 4 sorts + comparison page + tests
 - [x] Phase 3 — Pointers & arrays chapter
-- [ ] Phase 4 — Complexity chapter
+- [x] Phase 4 — Complexity chapter
 - [ ] Phase 5 — Linked lists & stacks chapter
 - [ ] Phase 6 — QCM / quizzes / exam mode / progress
 - [ ] Phase 7 — Finishing: responsive, accessibility, reduced motion, production build
@@ -171,6 +171,13 @@ tests/                  algorithms.test.ts
 - Several players on one page: global keyboard shortcuts are off (`keys` prop); ← / → work while focus is inside a player.
 - `MemoryView` draws pointer arrows in an SVG layer measured from the cells (`offsetLeft/Top`, so enter transforms are ignored) inside a `ResizeObserver` callback (no setState directly in an effect). Names sit above the boxes so two regions fit side by side at 360 px.
 - motion's `pathLength` animation overrides `stroke-dasharray`: dashed arrows (dangling / freed) only fade in.
+
+## Phase 4 notes (complexity)
+- Overview `/complexite` + three lessons: `/complexite/compter` (pourquoi mesurer, boucle simple / imbriquée, escalier du tri par sélection, slide 11), `/complexite/notations` (O / Ω / Θ on f(n) = 3n² + 10n + 20 with c = 3, 5 and n₀ = 7; meilleur / moyen / pire cas counted by the real sorts; course cost examples), `/complexite/croissance` (growth curves, algorithm race at 10⁹ op/s, summary tables reused from `tris.ts` and `pointeurs.ts`). Lesson intros + QCM in `src/content/complexite.ts`.
+- Scenario `src/lib/scenarios/complexite.ts`: `countLoop(kind, n)` → `CountFrame[]` (simple / double / triangle), `growth` functions, `formatDuration` (French decimal comma), `caseArray` (seeded, deterministic). Tests in `tests/complexite.test.ts` (n(n-1)/2, best/worst cases of the sorts).
+- The slides use O(n²), O(n log n), Θ(1) without defining them: the formal definitions are marked on the page as a complement to the course.
+- Charts: `src/components/viz/LineChart.tsx` (drawn at real pixel width with a ResizeObserver, 2 px lines, legend + direct end labels, hover/tap crosshair tooltip, "Voir les valeurs dans un tableau"). Series colors are the CSS variables `--series-1..5` (validated categorical palette, separate light / dark steps); they are only for chart identity, never for the course color meanings.
+
 
 ## Visual checks
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.
