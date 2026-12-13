@@ -178,6 +178,7 @@ tests/                  algorithms.test.ts
 - The slides use O(n²), O(n log n), Θ(1) without defining them: the formal definitions are marked on the page as a complement to the course.
 - Charts: `src/components/viz/LineChart.tsx` (drawn at real pixel width with a ResizeObserver, 2 px lines, legend + direct end labels, hover/tap crosshair tooltip, "Voir les valeurs dans un tableau"). Series colors are the CSS variables `--series-1..5` (validated categorical palette, separate light / dark steps); they are only for chart identity, never for the course color meanings.
 
+
 ## Visual checks
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.
 
