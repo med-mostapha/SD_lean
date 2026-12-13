@@ -1,0 +1,160 @@
+# CLAUDE.md — SD_learn
+
+Guidance for Claude Code when working in this repository.
+
+@AGENTS.md
+
+## Working rules (set by the user, always apply)
+- **Never start writing code without the user's explicit permission.** Build one phase at a time, then stop and let the user check the phase before going on.
+- Plan first (plan mode) for any new feature; keep this file up to date with the plan.
+- **The site must be responsive on phones** (mobile first, 360 px and up). Check every page on a phone-sized screen before calling a phase done.
+- All site content (lessons, explanations, QCM, quizzes, UI labels) is in **French**. Code identifiers may be in English; course terms stay in French (tri, pointeur, taille, capacité…).
+- The source of truth for the course content is `cours/` (two course PDFs, 2025/2026). Do not modify or move them. Stay faithful to their examples, pseudocode and vocabulary.
+- Optional images: may be made/edited with `photocraft-cli` (`/usr/bin/photocraft-cli`: `run`, `convert`, `batch`), exported as `.webp`, stored in `public/assets/` (served at `/assets/...`). Animations stay in code (SVG + motion), not images.
+
+## Project status
+- [x] Phase 0 — Plan written in this file
+- [x] Phase 1 — Scaffold, theme (dark/light), layout, navigation, home page
+- [ ] Phase 2 — Step engine + the 4 sorts + comparison page + tests
+- [ ] Phase 3 — Pointers & arrays chapter
+- [ ] Phase 4 — Complexity chapter
+- [ ] Phase 5 — Linked lists & stacks chapter
+- [ ] Phase 6 — QCM / quizzes / exam mode / progress
+- [ ] Phase 7 — Finishing: responsive, accessibility, reduced motion, production build
+
+## Plan — SD_learn, an animated Next.js site for learning data structures
+
+### Context
+Students in the data structures course (2025/2026) need help with these chapters:
+**Complexité**, **Manipulation des tableaux à l'aide d'un pointeur**, **les tris (sélection, insertion, bulles, fusion)**, plus (user's choice) **listes chaînées & piles**.
+The source material is `cours/Algorithmes_de_tri.pdf` (34 slides) and `cours/Pointeurs_et_structures_de_données.pdf` (60 slides).
+The goal is a very animated site, **all in French**, with a **very dark mode** and a light mode. It shows each step of every algorithm (every iteration of a sort, how a pointer moves through memory) and has QCM and quizzes for practice.
+
+
+### Stack
+- **Next.js 16 (App Router, `cacheComponents` on) + TypeScript + Tailwind CSS v4** (16 was the latest stable release when the project was created, so it replaced the planned 15), scaffolded inside `SD_learn/` (the `cours/` folder stays as it is)
+- **motion** (Framer Motion): layout animations (bars and cells moving to their new place on a swap), arrows, page transitions
+- **Theme without a library**: an inline script in `<head>` (`src/lib/theme-script.ts`) sets `data-theme` on `<html>` before paint, as the Next.js 16 docs recommend; `useTheme()` in `src/lib/theme.ts`. Default theme is dark; the choice is saved in localStorage (`sdlearn:theme`). next-themes was dropped because React 19 warns about the script tag it renders
+- **lucide-react** icons, **shiki** (or prism-react-renderer) to color the C++ code
+- **vitest** for unit tests of the algorithm step generators
+- No backend: quiz progress and scores are saved in `localStorage`
+
+### Design
+- **Very dark mode:** near-black background (`#05060a`), glass-style cards, neon accents (cyan = current element, violet = pointer, amber = comparison, green = sorted, rose = swap), soft glow on the active element
+- **Light mode:** clean off-white background with the same color meanings, less saturated
+- The same color meanings everywhere, plus a legend on each visualizer
+- Respect `prefers-reduced-motion`
+- **Responsive on phones is required, not optional.** Build mobile first (360 px wide and up), then tablet and desktop:
+  - Navigation: a hamburger menu or bottom bar on phones, a full navbar on desktop
+  - Visualizers: on a phone the array cells shrink and wrap, there is no horizontal scrolling, and the player controls sit at the bottom, sticky, with large touch buttons (≥ 44 px), plus swipe left/right for the previous/next step
+  - Pseudocode and C++ code: under the animation on a phone (side by side on desktop), font size readable, with an expandable or scrollable code block
+  - Comparison page `/tris/comparer`: a 2×2 grid on desktop, stacked or as tabs on a phone
+  - Memory diagrams (pointers, `int **T`, linked lists): an SVG that resizes (`viewBox`), and lists become vertical on narrow screens
+  - QCM: answer buttons full width, easy to tap
+- **Images (optional):** where a picture helps (home hero, chapter covers, an illustration such as cards in a hand for insertion sort, a stack of plates for LIFO), I can make or edit it with `photocraft-cli` (installed at `/usr/bin/photocraft-cli`: `run`, `convert`, `batch`), export it as `.webp` and store it in **`public/assets/`** (Next.js only serves files under `public/`, at the URL `/assets/...`). The animations themselves stay in code (SVG + motion), not in images.
+
+### Core idea: the step engine (reused everywhere)
+Each algorithm or scenario is a **generator that returns a list of `Frame`s**:
+```ts
+type Frame = {
+  array: number[];             // état du tableau
+  highlights: Record<number, 'compare'|'swap'|'min'|'key'|'sorted'|'pointer'>;
+  pointers: { name: string; index: number }[];   // i, j, min, p, k...
+  line: number;                // ligne active du pseudo-code
+  message: string;             // explication en français de l'étape
+  stats: { comparaisons: number; echanges: number; affectations: number };
+  extra?: unknown;             // e.g. merge sub-arrays, memory cells, stack
+};
+```
+- `useStepPlayer(frames)` hook + `<PlayerControls>`: ⏮ ◀ ▶/⏸ ▶ ⏭, speed slider, "étape x / n", keyboard shortcuts (space, ←, →)
+- `<PseudoCode>`: the course pseudocode (in French), with the active line highlighted, and a **C++** tab
+- `<ArrayInput>`: start from the course example, a random array, or the student's own array
+- **"Prédis l'étape"** mode: the animation pauses and asks "Quel élément sera échangé ?" / "Où va pointer p ?" before showing the answer
+
+### Pages and content (each lesson = explanation → animated example → mini-QCM)
+1. **`/` Accueil**: animated hero, chapter cards with a progress bar, "Commencer"
+2. **`/complexite`**
+   - Why measure it; counting basic operations (step-by-step counter on a loop)
+   - Notations O, Θ, Ω; best, worst and average case
+   - **Animated growth curves** 1, log n, n, n log n, n² with an `n` slider, plus an "algorithm race" (how many operations for n = 10, 100, 1000)
+   - Selection sort comparisons (n-1)+(n-2)+…+1 = n(n-1)/2, shown visually as a staircase
+   - Summary table of the 4 sorts (best/average/worst, in place, stable) and of array operation costs (Θ(1), Θ(taille), Θ(taille−i))
+3. **`/pointeurs`**: pointers and arrays
+   - Memory as numbered cells; `&var`; `int *p` → `p = &x` → `*p = 5` (**animated arrow + the value in memory changing**)
+   - `nullptr`, pointer types, **references** (alias), comparison table pointer vs reference
+   - **swap by value / by reference / by pointer**: animated stack frames, showing why the by-value version fails
+   - Using `&` and `*` (declaration vs expression), as an interactive mini-game
+   - **Pointers and arrays**: `T ≡ &T[0]`, `int *p = T`, **`p+i` / `*(p+i)` / `p++` animated** over the memory addresses (d + i·t, example d=1000, t=4)
+   - Passing an array to a function (`annule(int *V, int n)`), shown live
+   - `new`/`delete`, `new int[n]`/`delete[]`, **`int **T` 2D matrix** (animated allocation in 2 steps, as on slide 23)
+   - Partly filled array **taille / capacité**; animated **insertion and deletion at the start, in the middle and at the end**, with the elements shifting, and the cost shown live
+4. **`/tris`**: overview (internal vs external sorts, families) + **`/tris/selection`, `/tris/insertion`, `/tris/bulles`, `/tris/fusion`**
+   - Each page: principle → visualizer (**by default the exact course examples**: selection `[10,12,25,30,2,17,4]`, insertion `[10,12,5,30,2,17,4]`, bulles `[12,10,5,30,2,17]` with stopping when no swap happens, fusion with an **animated divide/merge tree** and the temporary array T1) → pseudocode in sync → complexity → advantages and drawbacks → QCM
+   - **`/tris/comparer`**: the 4 sorts run side by side on the same array, with live comparison and swap counters
+5. **`/listes-piles`**: linked lists & stacks
+   - Animated nodes `[val | succ]`, head, insertion/deletion (as in the slides in section 6)
+   - **Axioms 1–5**, each with an interactive example (cons, premier, fin, tête, succ)
+   - **Stack (pile) LIFO**: animated push/pop (course example 10 → 20 → 30 with `prec`), the call stack of `f(3)`
+   - (During implementation I will read slides 34–48 and 52–57, which are images, to copy their exact content.)
+6. **`/quiz`**
+   - A QCM bank for each chapter (~15–20 questions per chapter, each with an explanation for every answer)
+   - **Exam mode**: mixed questions, timer, final score, review of mistakes
+   - Interactive question types: QCM, "put the steps in order", "what does this code print", "next state of the array"
+   - Best scores and finished chapters saved in localStorage → shown as progress on the home page
+
+### Planned structure
+```
+src/app/            layout.tsx, page.tsx, complexite/, pointeurs/, tris/, tris/[algo]/, tris/comparer/, listes-piles/, quiz/, quiz/[chapitre]/
+src/components/ui/      Navbar, ThemeToggle, Card, Callout, CodeBlock, Tabs, Legend
+src/components/player/  useStepPlayer.ts, PlayerControls, PseudoCode, ArrayInput, PredictPrompt
+src/components/viz/     ArrayBars, ArrayCells, MemoryGrid, PointerArrow, MergeTree, LinkedListView, StackView, CallStack, GrowthChart
+src/components/quiz/    QCM, QuizRunner, OrderSteps, ScoreCard
+src/lib/algorithms/     selection.ts, insertion.ts, bubble.ts, merge.ts   (→ Frame[])
+src/lib/scenarios/      pointers.ts, arrayOps.ts, linkedList.ts, stack.ts
+src/content/quiz/       complexite.ts, pointeurs.ts, tris.ts, listes-piles.ts
+src/lib/progress.ts     localStorage
+tests/                  algorithms.test.ts
+```
+
+### Phases (each phase ends with a check by you)
+0. Write `CLAUDE.md` → **wait for permission to code**
+1. Scaffold, theme (dark/light), layout, navigation, home page
+2. Step engine + the 4 sorts + comparison page + tests
+3. Pointers & arrays chapter
+4. Complexity chapter
+5. Linked lists & stacks chapter
+6. QCM / quizzes / exam mode / progress
+7. Finishing: responsive layout, accessibility, reduced motion, production build
+
+### Verification
+- `vitest`: each generator ends on a sorted array, and the **intermediate states match the course slides exactly** (e.g. selection, step 2 = `[2,4,25,30,10,17,12]`; bubble sort stops at pass 5)
+- `npm run lint` and `npm run build` with no errors
+- `npm run dev`, then go through each page in dark and light mode, and play each animation to the end
+- **Phone check on every phase:** test at 360 px, 390 px (phone), 768 px (tablet) and 1280 px+ (desktop) in the browser's device mode, with no horizontal scrolling, readable text and touch targets of 44 px or more; also from a real phone over the local network (`npm run dev -- -H 0.0.0.0`)
+
+## Commands (once scaffolded)
+- `npm run dev` — dev server (`npm run dev -- -H 0.0.0.0` to test from a real phone on the LAN)
+- `npm run lint` — ESLint
+- `npm run test` — vitest (algorithm frame generators; added in phase 2)
+- `npm run build` — production build
+
+## Next.js 16 notes (learned in phase 1)
+- Read the bundled docs in `node_modules/next/dist/docs/` before using an API (see AGENTS.md).
+- `LayoutProps` / `PageProps` types are generated: run `npx next typegen` (or dev/build) before `tsc`.
+- With `cacheComponents`, `usePathname` may suspend: the Navbar is wrapped in `<Suspense>` in the root layout.
+- Pages are kept alive with React `<Activity>` (up to 3 routes, hidden with display:none): reset transient UI (menus, dialogs) on navigation (`Link onNavigate`) and use `useId` for DOM ids.
+- A string constant imported by a Server Component must not live in a `"use client"` file (it would become a client reference).
+- Do not put a `position: fixed` element inside an element with `backdrop-filter` (it becomes the containing block): the phone menu sits outside `<header>`.
+
+## Visual checks
+Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.
+
+## Conventions
+- Algorithms and scenarios are pure functions returning `Frame[]` (in `src/lib/`); components only render frames. Never put algorithm logic inside a component.
+- Every generator gets a vitest test that checks the final state and the intermediate states from the course slides.
+- Colors have one meaning everywhere: cyan = current, violet = pointer, amber = comparison, rose = swap, green = sorted. They are CSS variables in `src/app/globals.css` (`--active`, `--ptr`, `--cmp`, `--swp`, `--ok`), exposed to Tailwind as `bg-active`, `text-ptr`, `bg-cmp`, `bg-swp`, `text-ok`; base tokens `bg`, `elev`, `card`, `line`, `fg`, `muted`. Utility classes: `.glass` (card), `.glow` (neon glow in dark mode), `.text-gradient`, `.bg-lab` (fixed grid background).
+- Chapter metadata (titles, sections used for progress) lives in `src/content/chapters.ts`; progress in localStorage via `src/lib/progress.ts` (`useProgress`, `markSectionDone`, `saveBestScore`).
+- Use `motion` `layout` / `layoutId` for moving elements; wrap animations so `prefers-reduced-motion` disables them.
+- Touch targets ≥ 44 px; no horizontal scroll at 360 px; SVG diagrams use `viewBox` to scale.
+- Never write the teacher's name anywhere (site, docs, commits). Refer to "le cours" / "the course" only.
+- No "AI-generated" look: no colored glow shadows, no gradient text, no decorative pill badges or radial color blobs, no generic grids of icon + title + text cards. Solid surfaces, thin borders, plain typography; color is reserved for meaning in the visualizations.

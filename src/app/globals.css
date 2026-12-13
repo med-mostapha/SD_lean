@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by data-theme on <html> (set before paint by the inline script in layout.tsx). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Theme tokens ---------- */
+:root,
+[data-theme="light"] {
+  --bg: #f6f7fb;
+  --bg-elev: #ffffff;
+  --card: #ffffff;
+  --line: rgba(15, 23, 42, 0.1);
+  --fg: #0f172a;
+  --muted: #5b6478;
+
+  /* One meaning per color, everywhere on the site */
+  --active: #0891b2; /* élément courant */
+  --ptr: #7c3aed; /* pointeur */
+  --cmp: #d97706; /* comparaison */
+  --swp: #e11d48; /* échange */
+  --ok: #059669; /* trié / correct */
+
+  --grid: rgba(15, 23, 42, 0.05);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #05060a;
+  --bg-elev: #0b0d14;
+  --card: #0b0d14;
+  --line: rgba(255, 255, 255, 0.08);
+  --fg: #e6e9f2;
+  --muted: #8a90a6;
+
+  --active: #22d3ee;
+  --ptr: #a78bfa;
+  --cmp: #fbbf24;
+  --swp: #fb7185;
+  --ok: #34d399;
+
+  --grid: rgba(255, 255, 255, 0.025);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elev: var(--bg-elev);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-active: var(--active);
+  --color-ptr: var(--ptr);
+  --color-cmp: var(--cmp);
+  --color-swp: var(--swp);
+  --color-ok: var(--ok);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* ---------- Base ---------- */
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+/* Subtle background grid, on a fixed layer so it never repeats or stretches */
+.bg-lab::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Card: solid surface + thin border (no blur, no glow) */
+.glass {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+}
+
+:focus-visible {
+  outline: 2px solid var(--active);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
