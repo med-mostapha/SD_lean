@@ -4,6 +4,7 @@ import { C, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson"
 import { SwapLab } from "@/components/pointeurs/Scenarios";
 import { SymbolGame } from "@/components/pointeurs/SymbolGame";
 import { Qcm } from "@/components/quiz/Qcm";
+import { LessonStatus } from "@/components/progress/LessonStatus";
 
 const lesson = ptrLesson("parametres");
 
@@ -18,7 +19,7 @@ const rules: [string, string, string, string][] = [
 
 export default function Page() {
   return (
-    <LessonShell crumbs={ptrCrumbs("parametres")} title={lesson.title} intro={lesson.intro} {...ptrNav("parametres")}>
+    <LessonShell crumbs={ptrCrumbs("parametres")} title={lesson.title} intro={lesson.intro} {...ptrNav("parametres")} status={<LessonStatus chapter="pointeurs" lesson="parametres" />}>
       <Section id="probleme" title="4. Passage des paramètres dans une fonction">
         <Prose>
           <p>
@@ -80,7 +81,7 @@ export default function Page() {
       </Section>
 
       <Section id="qcm" title="QCM">
-        <Qcm questions={lesson.qcm} />
+        <Qcm questions={lesson.qcm} chapter="pointeurs" lesson="parametres" />
       </Section>
     </LessonShell>
   );

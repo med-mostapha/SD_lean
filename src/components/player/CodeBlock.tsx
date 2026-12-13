@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { CodeText } from "@/components/ui/CodeText";
 
 export type CodeLineSpec = string | [string | null, string];
 
@@ -33,12 +34,12 @@ export function CodeBlock({ lines, active, title = "C++" }: { lines: CodeLineSpe
               <div
                 key={k}
                 data-active={on}
-                className={`flex border-l-2 pr-3 whitespace-pre ${on ? "border-active bg-active/15 text-fg" : "border-transparent text-muted"}`}
+                className={`flex border-l-2 pr-3 whitespace-pre ${on ? "border-active bg-active/15" : "border-transparent opacity-80"}`}
               >
                 <span aria-hidden className="w-8 shrink-0 pr-2 text-right text-[11px] opacity-50 select-none">
                   {k + 1}
                 </span>
-                {text || " "}
+                {text ? <CodeText text={text} /> : " "}
               </div>
             );
           })}

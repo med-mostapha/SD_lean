@@ -4,6 +4,7 @@ import { C, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson"
 import { ArrayScenario } from "@/components/pointeurs/Scenarios";
 import { AddressCalc } from "@/components/pointeurs/AddressCalc";
 import { Qcm } from "@/components/quiz/Qcm";
+import { LessonStatus } from "@/components/progress/LessonStatus";
 
 const lesson = ptrLesson("tableaux");
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: lesson.title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={ptrCrumbs("tableaux")} title={lesson.title} intro={lesson.intro} {...ptrNav("tableaux")}>
+    <LessonShell crumbs={ptrCrumbs("tableaux")} title={lesson.title} intro={lesson.intro} {...ptrNav("tableaux")} status={<LessonStatus chapter="pointeurs" lesson="tableaux" />}>
       <Section id="memoire" title="Un tableau en mémoire">
         <Retenir title="Définition">
           <p>
@@ -83,7 +84,7 @@ export default function Page() {
       </Section>
 
       <Section id="qcm" title="QCM">
-        <Qcm questions={lesson.qcm} />
+        <Qcm questions={lesson.qcm} chapter="pointeurs" lesson="tableaux" />
       </Section>
     </LessonShell>
   );

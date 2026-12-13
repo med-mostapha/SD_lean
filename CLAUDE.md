@@ -146,6 +146,14 @@ tests/                  algorithms.test.ts
 - A string constant imported by a Server Component must not live in a `"use client"` file (it would become a client reference).
 - Do not put a `position: fixed` element inside an element with `backdrop-filter` (it becomes the containing block): the phone menu sits outside `<header>`.
 
+## Lesson rules (set by the user after phase 3 — apply to every chapter)
+- **Progress per lesson.** Every lesson is declared in `src/content/chapters.ts` (`lessons: { slug, title, href, parts, qcm }`). Parts are marked with `markSectionDone(chapter, partId)` (animation played to the end, game finished…). A lesson with a QCM is "Terminé" once its QCM is answered (any score); without a QCM, once all parts are done. Helpers in `src/lib/progress.ts`: `saveQuizResult`, `quizResult`, `lessonPercent`, `isLessonDone`, `chapterPercent`, `lessonsDone`.
+- Each lesson page shows `<LessonStatus chapter lesson />` under its title (parts ✓ / to do + QCM score); the chapter overview lists lessons with `<LessonCard />` (progress bar, ✓ Terminé, QCM score). The home card shows "x / n leçons terminées".
+- **QCM = one card** (`src/components/quiz/Qcm.tsx`, props `questions, chapter, lesson`): one question at a time, dots + ‹ › navigation, "Suivant" after each answer, then a result view (score + review). The result is saved in localStorage and shown on the lesson card; on a later visit the card opens on the saved result with "Refaire le QCM".
+- **Player controls on top** of every animation (above the visualization, so they never move when it grows); on phones they are sticky under the navbar (`top-16`).
+- **Speeds: 0,25× / 0,5× / 1× only** (`SPEEDS`, default 1× = 0.9 s per step). The race page divides by 3 because its steps are tiny.
+- **Code is colored like an editor**: `src/lib/highlight.ts` (`tokenize(line, "cpp" | "pseudo")`) + `<CodeText>`; colors are `--tok-*` CSS variables (VS Code Dark+ / Light+). Use `CodePanel`, `CodeBlock` or `Code` — never a raw `<pre>` for code.
+
 ## Phase 2 notes (step engine)
 - Sort generators live in `src/lib/algorithms/` (`selection.ts`, `insertion.ts`, `bubble.ts`, `merge.ts`, shared `types.ts`, `runSort` in `index.ts`). A `Frame` holds the array as `Slot[]` (items with stable ids, or `null` for an empty slot), marks, pointers, the active pseudo-code line id, a French message, stats, and optionally `key` (insertion), `merge` (T1 + call tree), `checkpoint` (a step from the slides) and `question` (predict mode).
 - Lesson content (principle, pseudo-code / C++ listings with line ids, complexity, pros/cons, QCM) is in `src/content/tris.ts`. Code lines are `[lineId | null, text]`; a frame's `line` highlights every line with that id.

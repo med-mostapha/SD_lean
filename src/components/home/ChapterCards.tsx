@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowDownUp, ChevronRight, Gauge, Layers, MemoryStick } from "lucide-react";
 import { chapters, type ChapterSlug } from "@/content/chapters";
-import { chapterPercent, useProgress } from "@/lib/progress";
+import { chapterPercent, lessonsDone, useProgress } from "@/lib/progress";
 
 const icons: Record<ChapterSlug, typeof Gauge> = {
   complexite: Gauge,
@@ -21,6 +21,7 @@ export function ChapterCards() {
       {chapters.map((c, i) => {
         const Icon = icons[c.slug];
         const pct = chapterPercent(progress, c.slug);
+        const ld = lessonsDone(progress, c.slug);
         const accent = `var(--${c.accent})`;
         return (
           <motion.li
@@ -44,20 +45,20 @@ export function ChapterCards() {
                 <p className="mt-1 text-sm leading-relaxed text-muted">{c.description}</p>
               </div>
 
-              <ul className="flex flex-wrap gap-1.5" aria-label="Sections">
-                {c.sections.slice(0, 4).map((s) => (
-                  <li key={s.id} className="rounded-md border border-line px-2 py-0.5 text-xs text-muted">
-                    {s.title}
+              <ul className="flex flex-wrap gap-1.5" aria-label="Leçons">
+                {c.lessons.slice(0, 4).map((l) => (
+                  <li key={l.slug} className="rounded-md border border-line px-2 py-0.5 text-xs text-muted">
+                    {l.title}
                   </li>
                 ))}
-                {c.sections.length > 4 && (
-                  <li className="px-1 py-0.5 text-xs text-muted">+{c.sections.length - 4}</li>
-                )}
+                {c.lessons.length > 4 && <li className="px-1 py-0.5 text-xs text-muted">+{c.lessons.length - 4}</li>}
               </ul>
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="text-muted">Progression</span>
+                  <span className="text-muted">
+                    Progression · {ld.done} / {ld.total} leçon{ld.total > 1 ? "s" : ""} terminée{ld.done > 1 ? "s" : ""}
+                  </span>
                   <span className="font-mono" style={{ color: accent }}>
                     {pct}%
                   </span>

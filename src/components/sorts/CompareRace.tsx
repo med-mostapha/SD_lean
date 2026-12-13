@@ -6,7 +6,7 @@ import { runSort } from "@/lib/algorithms";
 import { sortLessons, sortOrder } from "@/content/tris";
 import { markSectionDone } from "@/lib/progress";
 import { BarsViz } from "@/components/viz/BarsViz";
-import { SPEEDS } from "@/components/player/useStepPlayer";
+import { DEFAULT_SPEED, SPEEDS } from "@/components/player/useStepPlayer";
 
 type Preset = "aleatoire" | "presque" | "inverse" | "trie";
 const presets: [Preset, string][] = [
@@ -49,7 +49,7 @@ export function CompareRace() {
   const [input, setInput] = useState(() => makeArray("aleatoire", 16, seeded(42)));
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(2);
+  const [speed, setSpeed] = useState(DEFAULT_SPEED);
 
   const runs = useMemo(() => sortOrder.map((a) => ({ algo: a, frames: runSort(a, input) })), [input]);
   const longest = Math.max(...runs.map((r) => r.frames.length));
@@ -61,7 +61,7 @@ export function CompareRace() {
     const t = setTimeout(() => {
       if (step >= longest - 1) setPlaying(false);
       else setStep(step + 1);
-    }, SPEEDS[speed].ms / 3);
+    }, SPEEDS[speed].ms / 3); // the race has many tiny steps: 1× = 0.3 s per step
     return () => clearTimeout(t);
   }, [playing, step, longest, speed]);
 
@@ -110,70 +110,72 @@ export function CompareRace() {
         </label>
       </div>
 
-      <ul className="grid gap-3 md:grid-cols-2">
-        {runs.map((r) => {
-          const i = Math.min(step, r.frames.length - 1);
-          const f = r.frames[i];
-          const done = i === r.frames.length - 1;
-          return (
-            <li key={r.algo} className="glass rounded-xl p-3 sm:p-4">
-              <div className="mb-3 flex items-baseline justify-between gap-2">
-                <h3 className="font-semibold">{sortLessons[r.algo].title}</h3>
-                <span className={`font-mono text-xs ${done ? "text-ok" : "text-muted"}`}>
-                  {done ? `terminé · ${order.indexOf(r.algo) === 0 ? "1er" : `${order.indexOf(r.algo) + 1}e`}` : `étape ${i + 1}/${r.frames.length}`}
-                </span>
-              </div>
-              <BarsViz frame={f} max={max} />
-              <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                <div>
-                  <dt className="text-muted">Comparaisons</dt>
-                  <dd className="font-mono text-base tabular-nums">{f.stats.comparaisons}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Affectations</dt>
-                  <dd className="font-mono text-base tabular-nums">{f.stats.affectations}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Étapes</dt>
-                  <dd className="font-mono text-base tabular-nums">{r.frames.length}</dd>
-                </div>
-              </dl>
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="sticky bottom-0 z-30 -mx-4 flex flex-wrap items-center gap-2 border-t border-line bg-bg px-4 py-3 sm:static sm:mx-0 sm:rounded-xl sm:border sm:bg-elev sm:px-3">
-        <button
-          type="button"
-          onClick={() => {
-            if (finished) setStep(0);
-            setPlaying((p) => !p || finished);
-          }}
-          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-fg px-5 text-sm font-semibold text-bg sm:flex-none"
-        >
-          {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
-          {playing ? "Pause" : finished ? "Rejouer" : "Lancer la course"}
-        </button>
-        <button type="button" className={btn} onClick={() => { setStep(0); setPlaying(false); }} aria-label="Revenir au début">
-          <RotateCcw className="size-4" />
-        </button>
-        <button type="button" className={btn} onClick={() => regenerate(preset, n)}>
-          <Shuffle className="size-4" /> <span className="hidden sm:inline">Nouveau tableau</span>
-        </button>
-        <div className="ml-auto flex rounded-lg border border-line p-0.5" role="group" aria-label="Vitesse">
-          {SPEEDS.map((s, k) => (
-            <button
-              key={s.label}
-              type="button"
-              onClick={() => setSpeed(k)}
-              aria-pressed={speed === k}
-              className={`min-h-9 rounded-md px-2.5 font-mono text-xs ${speed === k ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
-            >
-              {s.label}
-            </button>
-          ))}
+      <div className="space-y-3">
+        <div className="sticky top-16 z-30 -mx-4 flex flex-wrap items-center gap-2 border-b border-line bg-bg px-4 py-2 sm:static sm:mx-0 sm:rounded-xl sm:border sm:bg-elev sm:px-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (finished) setStep(0);
+              setPlaying((p) => !p || finished);
+            }}
+            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-fg px-5 text-sm font-semibold text-bg sm:flex-none"
+          >
+            {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+            {playing ? "Pause" : finished ? "Rejouer" : "Lancer la course"}
+          </button>
+          <button type="button" className={btn} onClick={() => { setStep(0); setPlaying(false); }} aria-label="Revenir au début">
+            <RotateCcw className="size-4" />
+          </button>
+          <button type="button" className={btn} onClick={() => regenerate(preset, n)}>
+            <Shuffle className="size-4" /> <span className="hidden sm:inline">Nouveau tableau</span>
+          </button>
+          <div className="ml-auto flex rounded-lg border border-line p-0.5" role="group" aria-label="Vitesse">
+            {SPEEDS.map((s, k) => (
+              <button
+                key={s.label}
+                type="button"
+                onClick={() => setSpeed(k)}
+                aria-pressed={speed === k}
+                className={`min-h-9 rounded-md px-2.5 font-mono text-xs ${speed === k ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
         </div>
+
+        <ul className="grid gap-3 md:grid-cols-2">
+          {runs.map((r) => {
+            const i = Math.min(step, r.frames.length - 1);
+            const f = r.frames[i];
+            const done = i === r.frames.length - 1;
+            return (
+              <li key={r.algo} className="glass rounded-xl p-3 sm:p-4">
+                <div className="mb-3 flex items-baseline justify-between gap-2">
+                  <h3 className="font-semibold">{sortLessons[r.algo].title}</h3>
+                  <span className={`font-mono text-xs ${done ? "text-ok" : "text-muted"}`}>
+                    {done ? `terminé · ${order.indexOf(r.algo) === 0 ? "1er" : `${order.indexOf(r.algo) + 1}e`}` : `étape ${i + 1}/${r.frames.length}`}
+                  </span>
+                </div>
+                <BarsViz frame={f} max={max} />
+                <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <dt className="text-muted">Comparaisons</dt>
+                    <dd className="font-mono text-base tabular-nums">{f.stats.comparaisons}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Affectations</dt>
+                    <dd className="font-mono text-base tabular-nums">{f.stats.affectations}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Étapes</dt>
+                    <dd className="font-mono text-base tabular-nums">{r.frames.length}</dd>
+                  </div>
+                </dl>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       {finished && (

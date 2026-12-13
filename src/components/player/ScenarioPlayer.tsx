@@ -74,6 +74,7 @@ function Inner<F extends ScenarioFrame>({ frames, code, render, legend, done, co
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]" onKeyDown={onKeyDown}>
       <div className="min-w-0 space-y-3">
+        <PlayerControls p={p} />
         <div className="glass touch-pan-y rounded-xl p-3 sm:p-5" {...swipe}>
           {render(f)}
         </div>
@@ -88,7 +89,6 @@ function Inner<F extends ScenarioFrame>({ frames, code, render, legend, done, co
           <p className="text-sm leading-relaxed sm:text-base">{f.message}</p>
         </div>
         <PredictPrompt p={p} />
-        <PlayerControls p={p} />
       </div>
       <div className="min-w-0 space-y-3 lg:sticky lg:top-20 lg:self-start">
         <CodeBlock lines={code} active={f.line} />

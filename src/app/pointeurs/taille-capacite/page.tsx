@@ -3,6 +3,7 @@ import { arrayCostTable, ptrCrumbs, ptrLesson, ptrNav } from "@/content/pointeur
 import { C, Code, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { ArrayOpsLab } from "@/components/pointeurs/ArrayOpsLab";
 import { Qcm } from "@/components/quiz/Qcm";
+import { LessonStatus } from "@/components/progress/LessonStatus";
 
 const lesson = ptrLesson("taille-capacite");
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: lesson.title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={ptrCrumbs("taille-capacite")} title={lesson.title} intro={lesson.intro} {...ptrNav("taille-capacite")}>
+    <LessonShell crumbs={ptrCrumbs("taille-capacite")} title={lesson.title} intro={lesson.intro} {...ptrNav("taille-capacite")} status={<LessonStatus chapter="pointeurs" lesson="taille-capacite" />}>
       <Section id="principe" title="Principe">
         <Retenir title="Retenir">
           <p>Pour simuler un tableau de taille variable, on peut :</p>
@@ -81,7 +82,7 @@ taille++;
       </Section>
 
       <Section id="qcm" title="QCM">
-        <Qcm questions={lesson.qcm} />
+        <Qcm questions={lesson.qcm} chapter="pointeurs" lesson="taille-capacite" />
       </Section>
     </LessonShell>
   );

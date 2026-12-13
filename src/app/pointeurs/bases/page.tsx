@@ -3,6 +3,7 @@ import { pointerVsReference, ptrCrumbs, ptrLesson, ptrNav } from "@/content/poin
 import { C, Code, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { MemoryScenario } from "@/components/pointeurs/Scenarios";
 import { Qcm } from "@/components/quiz/Qcm";
+import { LessonStatus } from "@/components/progress/LessonStatus";
 
 const lesson = ptrLesson("bases");
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: lesson.title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={ptrCrumbs("bases")} title={lesson.title} intro={lesson.intro} {...ptrNav("bases")}>
+    <LessonShell crumbs={ptrCrumbs("bases")} title={lesson.title} intro={lesson.intro} {...ptrNav("bases")} status={<LessonStatus chapter="pointeurs" lesson="bases" />}>
       <Section id="adresses" title="1. Les adresses">
         <Prose>
           <p>
@@ -108,7 +109,7 @@ dp = ip;    // illégal : ip et dp ne sont pas de même type
       </Section>
 
       <Section id="qcm" title="QCM">
-        <Qcm questions={lesson.qcm} />
+        <Qcm questions={lesson.qcm} chapter="pointeurs" lesson="bases" />
       </Section>
     </LessonShell>
   );

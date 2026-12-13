@@ -6,12 +6,13 @@ import type { Question } from "@/lib/algorithms/types";
 /** Anything the player can step through: sort frames, memory frames... */
 export type StepFrame = { question?: Question };
 
+/** Playback speeds: slower is better for learning (1× = one step every 0.9 s). */
 export const SPEEDS = [
-  { label: "0,5×", ms: 1600 },
+  { label: "0,25×", ms: 3600 },
+  { label: "0,5×", ms: 1800 },
   { label: "1×", ms: 900 },
-  { label: "2×", ms: 450 },
-  { label: "4×", ms: 180 },
 ];
+export const DEFAULT_SPEED = SPEEDS.length - 1;
 
 export type StepPlayer<F extends StepFrame = StepFrame> = ReturnType<typeof useStepPlayer<F>>;
 
@@ -23,7 +24,7 @@ export type StepPlayer<F extends StepFrame = StepFrame> = ReturnType<typeof useS
 export function useStepPlayer<F extends StepFrame>(frames: F[], opts: { predict?: boolean; autoplay?: boolean } = {}) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(opts.autoplay ?? false);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(DEFAULT_SPEED);
   /** Index of the frame whose question is being asked, or null. */
   const [asking, setAsking] = useState<number | null>(null);
   /** Answers given, by frame index. */

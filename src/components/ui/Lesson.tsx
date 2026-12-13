@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CodeText } from "./CodeText";
 
 type Crumb = { href?: string; label: string };
 type NavLink = { href: string; label: string };
@@ -11,6 +12,7 @@ export function LessonShell({
   intro,
   prev,
   next,
+  status,
   children,
 }: {
   crumbs: Crumb[];
@@ -18,6 +20,8 @@ export function LessonShell({
   intro: React.ReactNode;
   prev?: NavLink;
   next?: NavLink;
+  /** Lesson progress, shown under the intro. */
+  status?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -39,6 +43,7 @@ export function LessonShell({
       <header className="py-6">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
         <div className="mt-3 max-w-2xl text-muted sm:text-lg">{intro}</div>
+        {status && <div className="mt-5">{status}</div>}
       </header>
 
       {children}
@@ -101,7 +106,9 @@ export function Retenir({ title = "À retenir", children }: { title?: string; ch
 export function Code({ children }: { children: string }) {
   return (
     <pre className="max-w-3xl overflow-x-auto rounded-xl border border-line bg-bg px-4 py-3 font-mono text-[13px] leading-6">
-      {children}
+      {children.split("\n").map((line, k) => (
+        <div key={k}>{line ? <CodeText text={line} /> : " "}</div>
+      ))}
     </pre>
   );
 }

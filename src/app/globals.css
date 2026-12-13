@@ -21,6 +21,15 @@
   --ok: #059669; /* trié / correct */
 
   --grid: rgba(15, 23, 42, 0.05);
+  /* Code colors (VS Code Light+) */
+  --tok-kw: #af00db;
+  --tok-type: #0000ff;
+  --tok-var: #001080;
+  --tok-fn: #795e26;
+  --tok-num: #098658;
+  --tok-str: #a31515;
+  --tok-com: #008000;
+  --tok-op: #3b3b3b;
   color-scheme: light;
 }
 
@@ -39,6 +48,15 @@
   --ok: #34d399;
 
   --grid: rgba(255, 255, 255, 0.025);
+  /* Code colors (VS Code Dark+) */
+  --tok-kw: #c586c0;
+  --tok-type: #569cd6;
+  --tok-var: #9cdcfe;
+  --tok-fn: #dcdcaa;
+  --tok-num: #b5cea8;
+  --tok-str: #ce9178;
+  --tok-com: #6a9955;
+  --tok-op: #d4d4d4;
   color-scheme: dark;
 }
 

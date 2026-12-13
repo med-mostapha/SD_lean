@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Listing } from "@/content/tris";
+import { CodeText } from "@/components/ui/CodeText";
 
 /** Pseudo-code / C++ tabs; the lines of the current step are highlighted and kept in view. */
 export function CodePanel({ pseudo, cpp, line }: { pseudo: Listing[]; cpp: Listing[]; line: string | null }) {
@@ -52,9 +53,9 @@ export function CodePanel({ pseudo, cpp, line }: { pseudo: Listing[]; cpp: Listi
                   <div
                     key={k}
                     data-active={active}
-                    className={`border-l-2 px-3 whitespace-pre ${active ? "border-active bg-active/15 text-fg" : "border-transparent text-muted"}`}
+                    className={`border-l-2 px-3 whitespace-pre ${active ? "border-active bg-active/15" : "border-transparent opacity-80"}`}
                   >
-                    {text || " "}
+                    {text ? <CodeText text={text} lang={tab === "pseudo" ? "pseudo" : "cpp"} /> : " "}
                   </div>
                 );
               })}

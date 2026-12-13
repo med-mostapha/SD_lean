@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { useState } from "react";
+import { markSectionDone } from "@/lib/progress";
 
 const T = [10, 20, 30, 40];
 const d = 1000;
@@ -27,7 +28,10 @@ export function AddressCalc() {
               type="button"
               role="radio"
               aria-checked={i === k}
-              onClick={() => setI(k)}
+              onClick={() => {
+                setI(k);
+                markSectionDone("pointeurs", "memoire");
+              }}
               className={`min-h-11 min-w-14 rounded-lg border px-3 font-mono text-sm transition-colors ${i === k ? "border-active bg-active text-bg" : "border-line hover:border-muted"}`}
             >
               T[{k}]

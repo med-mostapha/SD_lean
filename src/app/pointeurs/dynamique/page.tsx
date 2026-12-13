@@ -3,6 +3,7 @@ import { ptrCrumbs, ptrLesson, ptrNav } from "@/content/pointeurs";
 import { C, Code, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { MatrixScenario, MemoryScenario } from "@/components/pointeurs/Scenarios";
 import { Qcm } from "@/components/quiz/Qcm";
+import { LessonStatus } from "@/components/progress/LessonStatus";
 
 const lesson = ptrLesson("dynamique");
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: lesson.title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={ptrCrumbs("dynamique")} title={lesson.title} intro={lesson.intro} {...ptrNav("dynamique")}>
+    <LessonShell crumbs={ptrCrumbs("dynamique")} title={lesson.title} intro={lesson.intro} {...ptrNav("dynamique")} status={<LessonStatus chapter="pointeurs" lesson="dynamique" />}>
       <Section id="dynamique" title="8. Variables dynamiques / statiques">
         <Prose>
           <p>
@@ -68,7 +69,7 @@ for (int i = 0; i < nb_row; ++i)
       </Section>
 
       <Section id="qcm" title="QCM">
-        <Qcm questions={lesson.qcm} />
+        <Qcm questions={lesson.qcm} chapter="pointeurs" lesson="dynamique" />
       </Section>
     </LessonShell>
   );

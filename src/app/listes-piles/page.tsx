@@ -12,7 +12,7 @@ export default function Page() {
       title={chapter.title}
       description={chapter.description}
       phase={5}
-      topics={chapter.sections.map((s) => s.title)}
+      topics={chapter.lessons.map((l) => l.title)}
     />
   );
 }

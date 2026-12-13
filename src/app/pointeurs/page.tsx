@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { chapters } from "@/content/chapters";
 import { ptrLessons } from "@/content/pointeurs";
 import { Retenir } from "@/components/ui/Lesson";
+import { LessonCard } from "@/components/progress/LessonCard";
 
 const chapter = chapters.find((c) => c.slug === "pointeurs")!;
 
@@ -29,14 +28,7 @@ export default function Page() {
         <ol className="grid gap-3 sm:grid-cols-2">
           {ptrLessons.map((l, k) => (
             <li key={l.slug}>
-              <Link href={l.href} className="glass flex h-full min-h-20 items-center justify-between gap-4 rounded-xl p-4 transition-colors hover:border-muted">
-                <span>
-                  <span className="font-mono text-xs text-muted">{k + 1}</span>
-                  <span className="ml-2 font-semibold">{l.title}</span>
-                  <span className="mt-1 block text-sm text-muted">{l.intro}</span>
-                </span>
-                <ChevronRight className="size-4 shrink-0 text-muted" />
-              </Link>
+              <LessonCard chapter="pointeurs" lesson={l.slug} index={k + 1} intro={l.intro} />
             </li>
           ))}
         </ol>

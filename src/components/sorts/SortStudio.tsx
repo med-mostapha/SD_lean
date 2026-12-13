@@ -48,6 +48,7 @@ function SortPlayer({ algo, frames, predict, optimized }: { algo: SortAlgo; fram
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-3">
+          <PlayerControls p={p} />
           <div
             className="glass touch-pan-y rounded-xl p-3 sm:p-5"
             {...swipe}
@@ -70,7 +71,6 @@ function SortPlayer({ algo, frames, predict, optimized }: { algo: SortAlgo; fram
             {hasSwaps && <Stat label="Échanges" value={f.stats.echanges} />}
           </div>
 
-          <PlayerControls p={p} />
           <p className="hidden text-xs text-muted sm:block">
             Raccourcis : <kbd className="font-mono">Espace</kbd> lecture/pause, <kbd className="font-mono">←</kbd>{" "}
             <kbd className="font-mono">→</kbd> étape précédente/suivante.

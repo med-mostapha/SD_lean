@@ -4,6 +4,7 @@ import { Check, RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import { symbolItems, symbolMeanings } from "@/content/pointeurs";
 import { markSectionDone } from "@/lib/progress";
+import { CodeText } from "@/components/ui/CodeText";
 
 /** Slide 16 as a game: for each highlighted & or *, choose what it means. */
 export function SymbolGame() {
@@ -64,9 +65,9 @@ export function SymbolGame() {
       </div>
       <p className="mt-4 text-sm text-muted">Que signifie le symbole surligné ?</p>
       <pre className="mt-2 overflow-x-auto rounded-lg border border-line bg-bg px-3 py-3 font-mono text-base sm:text-lg">
-        {item.code[0]}
+        <CodeText text={item.code[0]} />
         <mark className="rounded bg-ptr/25 px-0.5 font-bold text-ptr">{item.code[1]}</mark>
-        {item.code[2]}
+        <CodeText text={item.code[2]} />
       </pre>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {symbolMeanings.map((m, i) => {

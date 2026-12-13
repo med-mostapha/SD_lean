@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { sortLessons, sortOrder, summaryTable } from "@/content/tris";
 import { MarkDone } from "@/components/ui/MarkDone";
+import { LessonCard } from "@/components/progress/LessonCard";
 
 export const metadata: Metadata = { title: "Les algorithmes de tri" };
 
@@ -33,35 +33,13 @@ export default function Page() {
           Les quatre tris du cours
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2">
-          {sortOrder.map((a, k) => {
-            const l = sortLessons[a];
-            return (
-              <li key={a}>
-                <Link
-                  href={l.href}
-                  className="glass flex h-full min-h-20 items-center justify-between gap-4 rounded-xl p-4 transition-colors hover:border-muted"
-                >
-                  <span>
-                    <span className="font-mono text-xs text-muted">{k + 1}</span>
-                    <span className="ml-2 font-semibold">{l.title}</span>
-                    <span className="mt-1 block text-sm text-muted">{l.intro}</span>
-                  </span>
-                  <ChevronRight className="size-4 shrink-0 text-muted" />
-                </Link>
-              </li>
-            );
-          })}
+          {sortOrder.map((a, k) => (
+            <li key={a}>
+              <LessonCard chapter="tris" lesson={a} index={k + 1} intro={sortLessons[a].intro} />
+            </li>
+          ))}
           <li className="sm:col-span-2">
-            <Link
-              href="/tris/comparer"
-              className="flex min-h-14 items-center justify-between gap-4 rounded-xl border border-dashed border-line px-4 transition-colors hover:border-muted"
-            >
-              <span>
-                <span className="font-semibold">Comparer les 4 tris</span>
-                <span className="ml-2 text-sm text-muted">sur le même tableau, en même temps</span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-muted" />
-            </Link>
+            <LessonCard chapter="tris" lesson="comparer" index={5} intro="Les quatre tris sur le même tableau, en même temps : lequel finit le premier ?" />
           </li>
         </ul>
       </section>

@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { sortLessons, sortOrder } from "@/content/tris";
 import type { SortAlgo } from "@/lib/algorithms/types";
 import { Qcm } from "@/components/quiz/Qcm";
+import { LessonStatus } from "@/components/progress/LessonStatus";
 import { SortStudio } from "./SortStudio";
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -36,6 +37,9 @@ export function SortLessonPage({ algo }: { algo: SortAlgo }) {
       <header className="py-6">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{l.title}</h1>
         <p className="mt-3 max-w-2xl text-muted sm:text-lg">{l.intro}</p>
+        <div className="mt-5">
+          <LessonStatus chapter="tris" lesson={algo} />
+        </div>
       </header>
 
       <Section id="principe" title="Principe">
@@ -104,7 +108,7 @@ export function SortLessonPage({ algo }: { algo: SortAlgo }) {
       </Section>
 
       <Section id="qcm" title="QCM">
-        <Qcm questions={l.qcm} />
+        <Qcm questions={l.qcm} chapter="tris" lesson={algo} />
       </Section>
 
       <nav aria-label="Tris" className="grid gap-3 border-t border-line pt-6 sm:grid-cols-2">

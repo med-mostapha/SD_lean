@@ -6,11 +6,14 @@ import { SPEEDS, type StepPlayer } from "./useStepPlayer";
 const btn =
   "grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-elev text-fg transition-colors hover:border-muted disabled:opacity-35 disabled:hover:border-line";
 
-/** Play / step controls. Sticky at the bottom of the screen on phones. */
+/**
+ * Play / step controls, placed above the animation so they never move when it grows.
+ * On phones they stay pinned under the navigation bar while the player is on screen.
+ */
 export function PlayerControls({ p }: { p: StepPlayer }) {
   const locked = p.asking !== null;
   return (
-    <div className="sticky bottom-0 z-30 -mx-4 border-t border-line bg-bg px-4 py-3 sm:static sm:mx-0 sm:rounded-xl sm:border sm:bg-elev sm:px-3 sm:py-2">
+    <div className="sticky top-16 z-30 -mx-4 border-b border-line bg-bg px-4 py-2 sm:static sm:mx-0 sm:rounded-xl sm:border sm:bg-elev sm:px-3">
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={btn} onClick={p.reset} disabled={p.index === 0} aria-label="Revenir au début">
           <RotateCcw className="size-4" />
