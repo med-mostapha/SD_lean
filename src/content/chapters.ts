@@ -154,11 +154,48 @@ export const chapters: Chapter[] = [
     short: "Listes & piles",
     description:
       "Nœuds et pointeurs, tête et successeur, axiomes, piles LIFO avec push et pop.",
-    // Provisional: refined when the chapter is built (phase 5).
     lessons: [
-      { slug: "listes", title: "Les listes chaînées", href: "/listes-piles", parts: [{ id: "listes", title: "Nœuds et opérations" }], qcm: true },
-      { slug: "axiomes", title: "Les axiomes", href: "/listes-piles", parts: [{ id: "axiomes", title: "Axiomes" }], qcm: true },
-      { slug: "piles", title: "Les piles (LIFO)", href: "/listes-piles", parts: [{ id: "piles", title: "push et pop" }], qcm: true },
+      {
+        slug: "listes",
+        title: "Les listes chaînées",
+        href: "/listes-piles/listes",
+        parts: [
+          { id: "construire", title: "Construire une liste avec cons" },
+          { id: "parcours", title: "Parcourir depuis la tête" },
+        ],
+        qcm: true,
+      },
+      {
+        slug: "operations",
+        title: "Opérations et axiomes",
+        href: "/listes-piles/operations",
+        parts: [
+          { id: "operations", title: "Les 7 opérations" },
+          { id: "axiomes", title: "Les 5 axiomes" },
+        ],
+        qcm: true,
+      },
+      {
+        slug: "piles",
+        title: "Les piles (LIFO)",
+        href: "/listes-piles/piles",
+        parts: [
+          { id: "lifo", title: "push et pop" },
+          { id: "exemple", title: "L'exemple du cours" },
+          { id: "appels", title: "La pile des appels" },
+        ],
+        qcm: true,
+      },
+      {
+        slug: "implementation",
+        title: "Implémentation des piles",
+        href: "/listes-piles/implementation",
+        parts: [
+          { id: "empiler", title: "Empiler 10, 20, 30" },
+          { id: "depiler", title: "Dépiler" },
+        ],
+        qcm: true,
+      },
     ],
     accent: "ok",
   },

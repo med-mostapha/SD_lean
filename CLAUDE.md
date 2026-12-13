@@ -18,7 +18,7 @@ Guidance for Claude Code when working in this repository.
 - [x] Phase 2 — Step engine + the 4 sorts + comparison page + tests
 - [x] Phase 3 — Pointers & arrays chapter
 - [x] Phase 4 — Complexity chapter
-- [ ] Phase 5 — Linked lists & stacks chapter
+- [x] Phase 5 — Linked lists & stacks chapter
 - [ ] Phase 6 — QCM / quizzes / exam mode / progress
 - [ ] Phase 7 — Finishing: responsive, accessibility, reduced motion, production build
 
@@ -178,6 +178,13 @@ tests/                  algorithms.test.ts
 - The slides use O(n²), O(n log n), Θ(1) without defining them: the formal definitions are marked on the page as a complement to the course.
 - Charts: `src/components/viz/LineChart.tsx` (drawn at real pixel width with a ResizeObserver, 2 px lines, legend + direct end labels, hover/tap crosshair tooltip, "Voir les valeurs dans un tableau"). Series colors are the CSS variables `--series-1..5` (validated categorical palette, separate light / dark steps); they are only for chart identity, never for the course color meanings.
 
+
+## Phase 5 notes (linked lists & stacks)
+- Overview `/listes-piles` + four lessons: `/listes-piles/listes` (slides 34–37: définition, nœud [val | suiv], schéma mémoire 1000…4000, struct Place, cons + parcours animations), `/listes-piles/operations` (slides 38–48: the 7 operations on L = [10, 20, 30], the 5 axioms checked on the slide examples, ListeVide / Contenu / succ / Fin pseudo-code), `/listes-piles/piles` (slides 49–53: LIFO push/pop 10, 5, 7; the 8-step example → 17, 100, VRAI; call stack f(3) → f(0); free stack lab), `/listes-piles/implementation` (slides 54–60: struct with prec, tables 55–56, pileVide / empiler, push 10, 20, 30 with `nouveau` and `p`). Content + QCM in `src/content/listes.ts`.
+- Not on the slides, marked on the page: `cons` is animated with the same steps as `empiler` (slide 57) using `suiv`; `dépiler` is a "complément".
+- Scenarios: `src/lib/scenarios/linkedList.ts` (`ListScene` builder → `ListFrame`: nodes in chain order, pointer variables, marks, written cell; `consScenario`, `parcoursScenario`, `applyListOp`, `ax` (axioms), `empilerScenario`, `depilerScenario`), `src/lib/scenarios/stack.ts` (`StackFrame`; `lifoScenario`, `pileExempleScenario`, `callStackScenario`, `stackOp`). Tests in `tests/listes-piles.test.ts` (slide values, every link points at the next displayed node).
+- Views: `components/listes/ListView` (vertical chain on phones, horizontal from md; addresses, pointer tags, pointer variables with the address they hold), `StackView` (bottom-up pile, sommet label, popped item leaves upwards), `ListOpsLab`, `Axioms`, `StackLab`, `Scenarios` (`ListScenario`, `StackScenario`).
+- `ScenarioPlayer` / `CodeBlock` / `Code` take `lang` ("cpp" | "pseudo"); the highlighter knows NULL, typedef, Place / Liste / Pile and Entrée / Sortie / Alors.
 
 ## Visual checks
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.
