@@ -19,7 +19,7 @@ export const markClass: Record<Mark | "none", string> = {
 };
 
 /** Columns sized to the container so 12 cells still fit on a 360 px phone. */
-function gridStyle(n: number) {
+export function gridStyle(n: number) {
   return {
     gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`,
     maxWidth: `${n * 3.75}rem`,
@@ -117,7 +117,7 @@ function MergeTreeView({ n, frame }: { n: number; frame: Frame }) {
 }
 
 /** Renders one frame of a sort: the array T, the lifted value (insertion), T1 and the call tree (fusion). */
-export function ArrayViz({ frame }: { frame: Frame }) {
+export function ArrayViz({ frame, name = "T" }: { frame: Frame; name?: string }) {
   const id = useId();
   const prefix = `viz${id}`;
   const n = frame.array.length;
@@ -149,7 +149,7 @@ export function ArrayViz({ frame }: { frame: Frame }) {
         )}
 
         <div className="flex items-center gap-2">
-          <span className="w-7 shrink-0 font-mono text-xs text-muted">T</span>
+          <span className="w-7 shrink-0 font-mono text-xs text-muted">{name}</span>
           <div className="mx-auto grid w-full gap-1 sm:gap-1.5" style={gridStyle(n)}>
             {frame.array.map((slot, k) => (
               <Cell key={k} slot={slot} mark={frame.marks[k]} n={n} layoutPrefix={prefix} />

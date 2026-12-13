@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Frame } from "@/lib/algorithms/types";
+import type { Question } from "@/lib/algorithms/types";
+
+/** Anything the player can step through: sort frames, memory frames... */
+export type StepFrame = { question?: Question };
 
 export const SPEEDS = [
   { label: "0,5×", ms: 1600 },
@@ -10,16 +13,16 @@ export const SPEEDS = [
   { label: "4×", ms: 180 },
 ];
 
-export type StepPlayer = ReturnType<typeof useStepPlayer>;
+export type StepPlayer<F extends StepFrame = StepFrame> = ReturnType<typeof useStepPlayer<F>>;
 
 /**
  * Plays a list of frames. Mount it with a `key` that changes with the input so
  * the state resets (no setState in effects).
  * With `predict` on, going past a frame that has a question first asks it.
  */
-export function useStepPlayer(frames: Frame[], opts: { predict?: boolean } = {}) {
+export function useStepPlayer<F extends StepFrame>(frames: F[], opts: { predict?: boolean; autoplay?: boolean } = {}) {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(opts.autoplay ?? false);
   const [speed, setSpeed] = useState(1);
   /** Index of the frame whose question is being asked, or null. */
   const [asking, setAsking] = useState<number | null>(null);
@@ -113,9 +116,10 @@ export function useStepPlayer(frames: Frame[], opts: { predict?: boolean } = {})
 }
 
 /** Space = play/pause, ←/→ = previous/next step (ignored while typing). */
-export function usePlayerKeys(p: Pick<StepPlayer, "toggle" | "next" | "prev">) {
+export function usePlayerKeys(p: Pick<StepPlayer, "toggle" | "next" | "prev">, enabled = true) {
   const { toggle, next, prev } = p;
   useEffect(() => {
+    if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))) return;
@@ -131,5 +135,5 @@ export function usePlayerKeys(p: Pick<StepPlayer, "toggle" | "next" | "prev">) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggle, next, prev]);
+  }, [toggle, next, prev, enabled]);
 }

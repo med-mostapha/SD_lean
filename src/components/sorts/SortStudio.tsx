@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { runSort } from "@/lib/algorithms";
 import type { Frame } from "@/lib/algorithms/types";
 import { markSectionDone } from "@/lib/progress";
@@ -13,22 +13,8 @@ import { CodePanel } from "@/components/player/CodePanel";
 import { PlayerControls } from "@/components/player/PlayerControls";
 import { PredictPrompt } from "@/components/player/PredictPrompt";
 import { usePlayerKeys, useStepPlayer } from "@/components/player/useStepPlayer";
-
-function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
-  return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-      <span
-        aria-hidden
-        className="relative mt-0.5 h-6 w-10 shrink-0 rounded-full border border-line bg-elev transition-colors peer-checked:border-ptr peer-checked:bg-ptr peer-focus-visible:outline-2 peer-focus-visible:outline-active after:absolute after:left-0.5 after:top-0.5 after:size-4.5 after:rounded-full after:bg-muted after:transition-transform peer-checked:after:translate-x-4 peer-checked:after:bg-bg"
-      />
-      <span className="text-sm">
-        {label}
-        {hint && <span className="block text-xs text-muted">{hint}</span>}
-      </span>
-    </label>
-  );
-}
+import { useSwipe } from "@/components/player/useSwipe";
+import { Toggle } from "@/components/ui/Toggle";
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -50,22 +36,7 @@ function SortPlayer({ algo, frames, predict, optimized }: { algo: SortAlgo; fram
     if (p.atEnd) markSectionDone("tris", lesson.sectionId);
   }, [p.atEnd, lesson.sectionId]);
 
-  // Swipe left/right on the animation (phones).
-  const start = useRef<{ x: number; y: number } | null>(null);
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (e.pointerType === "touch") start.current = { x: e.clientX, y: e.clientY };
-  };
-  const onPointerUp = (e: React.PointerEvent) => {
-    const s = start.current;
-    start.current = null;
-    if (!s) return;
-    const dx = e.clientX - s.x;
-    const dy = e.clientY - s.y;
-    if (Math.abs(dx) > 50 && Math.abs(dy) < 40) {
-      if (dx < 0) p.next();
-      else p.prev();
-    }
-  };
+  const swipe = useSwipe(p.next, p.prev);
 
   const checkpoints = frames.map((fr, i) => ({ i, label: fr.checkpoint, array: fr.array })).filter((c) => c.label);
   const currentCp = [...checkpoints].reverse().find((c) => c.i <= p.index)?.i;
@@ -79,9 +50,7 @@ function SortPlayer({ algo, frames, predict, optimized }: { algo: SortAlgo; fram
         <div className="space-y-3">
           <div
             className="glass touch-pan-y rounded-xl p-3 sm:p-5"
-            onPointerDown={onPointerDown}
-            onPointerUp={onPointerUp}
-            onPointerCancel={() => (start.current = null)}
+            {...swipe}
           >
             <ArrayViz frame={f} />
           </div>

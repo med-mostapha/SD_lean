@@ -16,7 +16,7 @@ Guidance for Claude Code when working in this repository.
 - [x] Phase 0 — Plan written in this file
 - [x] Phase 1 — Scaffold, theme (dark/light), layout, navigation, home page
 - [x] Phase 2 — Step engine + the 4 sorts + comparison page + tests
-- [ ] Phase 3 — Pointers & arrays chapter
+- [x] Phase 3 — Pointers & arrays chapter
 - [ ] Phase 4 — Complexity chapter
 - [ ] Phase 5 — Linked lists & stacks chapter
 - [ ] Phase 6 — QCM / quizzes / exam mode / progress
@@ -104,7 +104,7 @@ type Frame = {
 
 ### Planned structure
 ```
-src/app/            layout.tsx, page.tsx, complexite/, pointeurs/, tris/, tris/[algo]/, tris/comparer/, listes-piles/, quiz/, quiz/[chapitre]/
+src/app/            layout.tsx, page.tsx, complexite/, pointeurs/{bases,parametres,tableaux,dynamique,taille-capacite}/, tris/{selection,insertion,bulles,fusion,comparer}/, listes-piles/, quiz/
 src/components/ui/      Navbar, ThemeToggle, Card, Callout, CodeBlock, Tabs, Legend
 src/components/player/  useStepPlayer.ts, PlayerControls, PseudoCode, ArrayInput, PredictPrompt
 src/components/viz/     ArrayBars, ArrayCells, MemoryGrid, PointerArrow, MergeTree, LinkedListView, StackView, CallStack, GrowthChart
@@ -155,6 +155,14 @@ tests/                  algorithms.test.ts
 - Bubble sort follows the slide-24 code (always n-1 passes); the "version optimisée" toggle stops after a pass without swaps. Merge sort follows the pseudo-code split `mil = (deb+fin)/2` (4+3 for 7 elements), not the 3+4 drawing of slide 29; the lesson says so.
 - Tests: `npm test` (vitest, config `vitest.config.mts`). They check the intermediate arrays against the slides. `@types/node` is pinned to 22 to match Node 22 (vitest peer dependency).
 - Grids that contain code (`<pre>`) must use `grid-cols-1` / `min-w-0` on phones, or long lines widen the page.
+
+## Phase 3 notes (pointers & arrays)
+- The chapter is split into an overview `/pointeurs` and five lesson pages: `/pointeurs/bases` (adresses, pointeurs, nullptr/types, références), `/pointeurs/parametres` (swap ×3, usage de & et *), `/pointeurs/tableaux` (d + i·t, T ≡ &T[0], p+i, parcours, annule), `/pointeurs/dynamique` (new/delete, new int[n], int **T), `/pointeurs/taille-capacite` (slides 29–33). Lesson list, QCM, tables (slides 12, 16, 33) and prev/next helpers are in `src/content/pointeurs.ts`.
+- Scenarios (`src/lib/scenarios/`): `memory.ts` has the `Scene` builder (alloc / set / alias / free / print, then `step()` records a `MemFrame` and detects new / changed / read cells); `pointers.ts` (slides 4–21), `arrays.ts` (pointer over an array `PtrArrayFrame`, and `matriceScenario` → `MatrixFrame`), `arrayOps.ts` (taille / capacité, insert / delete / read, `costOf`). Tests in `tests/pointeurs.test.ts`. The array examples use slide 28: `int T[4] = {10, 20, 30, 40}`, d = 1000, t = 4.
+- Player pieces shared by all chapters: `ScenarioPlayer` (generic over the frame type: animation slot, message + expression, C++ `CodeBlock`, cout console, predict toggle, `autoplay`), `useSwipe`, `ui/Toggle`, `ui/Lesson` (`LessonShell`, `Section`, `Prose`, `Retenir`, `Code`, `C`). `useStepPlayer` is generic (`StepFrame`).
+- Several players on one page: global keyboard shortcuts are off (`keys` prop); ← / → work while focus is inside a player.
+- `MemoryView` draws pointer arrows in an SVG layer measured from the cells (`offsetLeft/Top`, so enter transforms are ignored) inside a `ResizeObserver` callback (no setState directly in an effect). Names sit above the boxes so two regions fit side by side at 360 px.
+- motion's `pathLength` animation overrides `stroke-dasharray`: dashed arrows (dangling / freed) only fade in.
 
 ## Visual checks
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.

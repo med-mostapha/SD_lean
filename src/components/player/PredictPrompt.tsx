@@ -1,10 +1,12 @@
 "use client";
 
 import { Check, X } from "lucide-react";
+import { useId } from "react";
 import type { StepPlayer } from "./useStepPlayer";
 
 /** Asks the "predict the next step" question of the current frame. */
 export function PredictPrompt({ p }: { p: StepPlayer }) {
+  const qid = useId();
   if (p.asking === null) return null;
   const q = p.frames[p.asking].question!;
   const chosen = p.answers[p.asking];
@@ -12,9 +14,9 @@ export function PredictPrompt({ p }: { p: StepPlayer }) {
   const right = chosen === q.answer;
 
   return (
-    <div className="rounded-xl border-2 border-ptr bg-elev p-4" role="group" aria-labelledby="predict-q">
+    <div className="rounded-xl border-2 border-ptr bg-elev p-4" role="group" aria-labelledby={qid}>
       <p className="text-xs font-semibold uppercase tracking-wide text-ptr">Prédis l&apos;étape</p>
-      <p id="predict-q" className="mt-1 font-medium">
+      <p id={qid} className="mt-1 font-medium">
         {q.prompt}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
