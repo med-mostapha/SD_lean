@@ -20,7 +20,7 @@ Guidance for Claude Code when working in this repository.
 - [x] Phase 4 — Complexity chapter
 - [x] Phase 5 — Linked lists & stacks chapter
 - [x] Phase 6 — Annales: past devoirs (corrections, animations, mode devoir)
-- [ ] Phase 7 — QCM bank / quizzes / exam mode / progress
+- [x] Phase 7 — QCM bank / quizzes / exam mode / progress
 - [ ] Phase 8 — Finishing: responsive, accessibility, reduced motion, production build
 
 ## Plan — SD_learn, an animated Next.js site for learning data structures
@@ -195,6 +195,14 @@ tests/                  algorithms.test.ts
 - Scenarios `src/lib/scenarios/annales/`: `structs.ts` (StructFrame, the two "qu'affiche" programs; outputs checked with g++), `ldc.ts` (sorted doubly-linked insertion: fixed version vs replay of the official code, 4 cases), `pileGenre.ts` (Tri_par_Genre2 with P1 / P3 / P2), `ldcCirculaire.ts` (sorted circular doubly list with tête / Mil / parité: parité = 1 when n is even, Mil at rank ⌊(n−1)/2⌋, O(1) Mil update), `football.ts` (bonus ex 5 helpers, assumptions written on the page). `countLoop("inclusif")` is the j ≤ i loop (n(n+1)/2). Tests in `tests/annales.test.ts`.
 - `ListView` handles doubly linked (`prev` in the nodes: prec | val | suiv, ⇄ arrows) and circular lists (caption under the chain); mark `lost` = node no longer reachable.
 - Components `src/components/annales/`: `AnnalePage` (header, Mode devoir: countdown, hints / corrections / animations hidden, drafts; "Terminer" reveals them), `QuestionCard` (self-check Réussi / À revoir), `Demos`, `StructView`, `CircularLab`, `Figures` (figures redrawn, never scanned), `Blocks`, `PaperCard`. Self-check progress: `src/lib/annales-progress.ts` (localStorage `sdlearn:annales`).
+
+## Phase 7 notes (quiz)
+- Question model `src/lib/quiz/types.ts`: `QuizQuestion` = `qcm` | `order` (`steps` in a right order; optional `before: [a, b][]` when several orders are right) | `output` (options = printed lines) | `array` (next state, options drawn as cells) | `number` (typed integer). `isComplete` / `isCorrect` do the scoring. Text fields go through `<Rich>` (`src/components/ui/Rich.tsx`): `code` between backticks, and `P->suiv` tokens are shown as unbreakable code.
+- Bank `src/content/quiz/bank.ts`: the lesson QCMs (78, id `chapitre:leçon:index`, built by `lessonQuestion` in `src/lib/quiz/lesson.ts`) + hand-written questions in `src/content/quiz/<chapitre>.ts` (order / output / qcm with code). **To add a question: append it to the chapter file with a unique id.** Every `output` snippet must be compiled with g++ and give the listed answer.
+- Generated questions `src/lib/quiz/generate.ts` (pure, seeded with `seeded` from `scenarios/complexite.ts`): next state of a sort (`sortStates` = input + every `checkpoint` frame of `runSort`), loop counts (`loopTotal`), comparisons n(n-1)/2, addresses d + 4i, shifts in taille / capacité, stack sequences. Sessions `src/lib/quiz/session.ts` (`chapterSession`, `examSession`): about a third generated, at least two interactive questions; the seed is drawn in the click handler.
+- UI `src/components/quiz/`: `QuizRunner` (one card; `practice` = feedback after each answer, `exam` = changeable answers, sticky countdown, correction at the end; result with score per chapter and review), `Items` (ChoiceItem, OrderItem = tap to place, NumberItem), `QuizChapterPage`, `ExamPage`, `QuizHub` (chapter cards, exam history, "Mes erreurs"). The lesson `Qcm` renders through `QuizRunner`.
+- Progress `src/lib/quiz-progress.ts` (localStorage `sdlearn:quiz`): best / last % per chapter (shown on `/quiz` and on the home cards), last 5 exams, last 20 mistakes (whole questions; a right answer removes one). Lesson QCMs still save to `sdlearn:progress` and also feed the mistakes.
+- Body text has `font-variant-ligatures: none`: the sans font drew `->` as an arrow.
 
 ## Visual checks
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.

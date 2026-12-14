@@ -99,6 +99,9 @@ body {
   background-color: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans), system-ui, sans-serif;
+  /* The sans font draws "->" as an arrow: keep the characters students must write (P->suiv). */
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
   overflow-x: hidden;
   transition:
     background-color 300ms ease,

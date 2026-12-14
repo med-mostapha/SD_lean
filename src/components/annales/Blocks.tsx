@@ -1,17 +1,9 @@
-import { Fragment } from "react";
 import type { Block } from "@/content/annales/types";
-import { C, Code } from "@/components/ui/Lesson";
+import { Code } from "@/components/ui/Lesson";
+import { Rich } from "@/components/ui/Rich";
 import { Figure } from "./Figures";
 
-/** Text with `inline code` between backticks. */
-export function Rich({ text }: { text: string }) {
-  const parts = text.split("`");
-  return (
-    <>
-      {parts.map((p, k) => (k % 2 === 1 ? <C key={k}>{p}</C> : <Fragment key={k}>{p}</Fragment>))}
-    </>
-  );
-}
+export { Rich };
 
 /** Console output, one line per printed line. */
 export function Output({ lines }: { lines: string[] }) {
