@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChapterQuizCards, ExamHistory, Mistakes } from "@/components/quiz/QuizHub";
+import { ChapterQuizCards, ExamHistory, ExamLink, Mistakes } from "@/components/quiz/QuizHub";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { locate } from "@/content/sitemap";
 
@@ -35,9 +35,7 @@ export default function Page() {
         <p className="mt-1 max-w-2xl text-sm text-muted">
           10 ou 20 questions mélangées, 15 ou 30 minutes. Pas de correction avant la fin, puis ton score par chapitre.
         </p>
-        <Link href="/quiz/examen" className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-fg px-6 font-semibold text-bg hover:opacity-90">
-          Préparer un examen
-        </Link>
+        <ExamLink />
         <h3 className="mt-6 text-sm font-semibold">Derniers examens</h3>
         <div className="max-w-3xl">
           <ExamHistory />

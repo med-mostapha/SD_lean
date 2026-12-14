@@ -3,7 +3,7 @@
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { locate } from "@/content/sitemap";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo } from "react";
 import { chapter, type ChapterSlug } from "@/content/chapters";
 import { bank } from "@/content/quiz/bank";
 import { codePreview, kindLabel } from "@/content/quiz/labels";
@@ -13,6 +13,7 @@ import { recordAnswers, saveChapterScore, useQuizStore } from "@/lib/quiz-progre
 import { Code } from "@/components/ui/Lesson";
 import { Rich } from "@/components/ui/Rich";
 import { QuizRunner } from "./QuizRunner";
+import { clearRuns, saveRun, useRun } from "@/lib/run-store";
 
 const SIZE = 10;
 
@@ -52,12 +53,16 @@ export function QuizChapterPage({ slug }: { slug: ChapterSlug }) {
   const ch = chapter(slug);
   const store = useQuizStore();
   const score = store.chapters[slug];
-  const [session, setSession] = useState<{ seed: number; questions: QuizQuestion[] } | null>(null);
+  // The game in progress is saved for the tab (seed only: the questions are rebuilt from it).
+  const runKey = `quiz:${slug}`;
+  const run = useRun<{ seed: number }>(runKey, (r) => Number.isFinite(r.seed));
+  const session = useMemo(() => (run ? { seed: run.seed, questions: chapterSession(run.seed, slug, SIZE) } : null), [run, slug]);
   const all = bank[slug];
 
   const start = () => {
     const seed = Date.now() % 2_147_483_647;
-    setSession({ seed, questions: chapterSession(seed, slug, SIZE) });
+    clearRuns(`${runKey}:`);
+    saveRun(runKey, { seed });
   };
 
   return (
@@ -83,6 +88,7 @@ export function QuizChapterPage({ slug }: { slug: ChapterSlug }) {
         {session ? (
           <QuizRunner
             key={session.seed}
+            persist={`${runKey}:${session.seed}`}
             questions={session.questions}
             seed={session.seed}
             mode="practice"

@@ -6,13 +6,18 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { locate } from "@/content/sitemap";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { clearRun, saveRun, useRun } from "@/lib/run-store";
 import { chapters } from "@/content/chapters";
 import { annaleLabel, questionCount, type Annale } from "@/content/annales/types";
 import { paperStats, useAnnalesProgress } from "@/lib/annales-progress";
 import { Blocks } from "./Blocks";
 import { QuestionCard } from "./QuestionCard";
 
-type Mode = { kind: "libre" } | { kind: "devoir"; start: number; now: number } | { kind: "fini"; took: number };
+type Mode = { kind: "libre" } | { kind: "devoir"; start: number } | { kind: "fini"; took: number };
+
+/** The mode devoir, saved for the tab: start time, time taken once finished, drafts. */
+type DevoirRun = { start: number; took?: number; drafts: Record<string, string> };
+const validRun = (r: DevoirRun) => Number.isFinite(r.start) && typeof r.drafts === "object" && r.drafts !== null;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const clock = (ms: number) => {
@@ -26,29 +31,37 @@ export function AnnalePage({ a }: { a: Annale }) {
   const progress = useAnnalesProgress();
   const stats = paperStats(progress, a.slug, questionCount(a));
   const checks = progress[a.slug] ?? {};
-  const [mode, setMode] = useState<Mode>({ kind: "libre" });
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const runKey = `devoir:${a.slug}`;
+  const run = useRun<DevoirRun>(runKey, validRun);
+  const mode: Mode = !run ? { kind: "libre" } : run.took !== undefined ? { kind: "fini", took: run.took } : { kind: "devoir", start: run.start };
+  const drafts = run?.drafts ?? {};
+  const [now, setNow] = useState(0);
   const limit = a.duration * 60_000;
 
+  // The countdown runs on the real clock, so time spent on other pages counts (as on the day).
   useEffect(() => {
-    if (mode.kind !== "devoir") return;
-    const t = window.setInterval(() => {
-      const now = Date.now();
-      if (now - mode.start >= limit) setMode({ kind: "fini", took: limit });
-      else setMode({ kind: "devoir", start: mode.start, now });
-    }, 1000);
-    return () => window.clearInterval(t);
-  }, [mode, limit]);
+    if (!run || run.took !== undefined) return;
+    const tick = () => {
+      const t = Date.now();
+      if (t - run.start >= limit) saveRun(runKey, { ...run, took: limit });
+      else setNow(t);
+    };
+    const first = window.setTimeout(tick, 0);
+    const every = window.setInterval(tick, 1000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(every);
+    };
+  }, [run, limit, runKey]);
 
   const start = () => {
-    const now = Date.now();
-    setDrafts({});
-    setMode({ kind: "devoir", start: now, now });
+    saveRun(runKey, { start: Date.now(), drafts: {} } satisfies DevoirRun);
     document.getElementById("sujet")?.scrollIntoView({ behavior: "smooth" });
   };
-  const finish = () => mode.kind === "devoir" && setMode({ kind: "fini", took: Date.now() - mode.start });
+  const finish = () => run && run.took === undefined && saveRun(runKey, { ...run, took: Math.min(limit, Date.now() - run.start) });
+  const setDraft = (id: string, v: string) => run && saveRun(runKey, { ...run, drafts: { ...run.drafts, [id]: v } });
   const locked = mode.kind === "devoir";
-  const left = mode.kind === "devoir" ? limit - (mode.now - mode.start) : 0;
+  const left = mode.kind === "devoir" ? limit - (Math.max(now, mode.start) - mode.start) : 0;
 
   return (
     <div data-plan-root className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
@@ -124,7 +137,7 @@ export function AnnalePage({ a }: { a: Annale }) {
                 Terminer
               </button>
             ) : (
-              <button type="button" onClick={() => setMode({ kind: "libre" })} className="min-h-11 rounded-lg border border-line px-4 text-sm font-medium hover:border-muted">
+              <button type="button" onClick={() => clearRun(runKey)} className="min-h-11 rounded-lg border border-line px-4 text-sm font-medium hover:border-muted">
                 Quitter le mode devoir
               </button>
             )}
@@ -177,7 +190,7 @@ export function AnnalePage({ a }: { a: Annale }) {
                   locked={locked}
                   check={checks[q.id]}
                   draft={drafts[q.id] ?? ""}
-                  onDraft={(v) => setDrafts((d) => ({ ...d, [q.id]: v }))}
+                  onDraft={(v) => setDraft(q.id, v)}
                   showDraft={locked || (mode.kind === "fini" && !!drafts[q.id])}
                 />
               ))}

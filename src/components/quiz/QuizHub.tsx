@@ -8,6 +8,32 @@ import { bank } from "@/content/quiz/bank";
 import type { QuizQuestion } from "@/lib/quiz/types";
 import { recordAnswers, useQuizStore } from "@/lib/quiz-progress";
 import { QuizRunner } from "./QuizRunner";
+import { useRun } from "@/lib/run-store";
+import { EXAM_RUN, validExamRun, type ExamRun } from "@/lib/quiz/exam-run";
+
+const hhmm = (t: number) => {
+  const d = new Date(t);
+  return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+/** The link to /quiz/examen: "Reprendre l'examen" while one is in progress in this tab. */
+export function ExamLink() {
+  const run = useRun<ExamRun>(EXAM_RUN, validExamRun);
+  const runner = useRun<{ finished: boolean }>(`${EXAM_RUN}:${run?.seed ?? "none"}`);
+  const going = run && !runner?.finished;
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <Link href="/quiz/examen" className="inline-flex min-h-12 items-center rounded-xl bg-fg px-6 font-semibold text-bg hover:opacity-90">
+        {going ? "Reprendre l'examen" : "Préparer un examen"}
+      </Link>
+      {going && (
+        <p className="text-sm text-muted">
+          Examen en cours · {run.n} questions · fin prévue à {hhmm(run.startedAt + run.minutes * 60_000)}
+        </p>
+      )}
+    </div>
+  );
+}
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
