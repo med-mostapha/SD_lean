@@ -3,6 +3,8 @@ import { chapter } from "@/content/chapters";
 import { lpLessons } from "@/content/listes";
 import { LessonCard } from "@/components/progress/LessonCard";
 import { Retenir } from "@/components/ui/Lesson";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { locate } from "@/content/sitemap";
 
 const ch = chapter("listes-piles");
 
@@ -11,7 +13,8 @@ export const metadata: Metadata = { title: ch.title };
 export default function Page() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <header className="py-8 sm:py-12">
+      <Breadcrumbs trail={locate("/listes-piles").trail} />
+      <header className="py-6 sm:py-8">
         <p className="text-sm text-muted">Chapitre {ch.number}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{ch.title}</h1>
         <p className="mt-3 max-w-2xl text-muted sm:text-lg">

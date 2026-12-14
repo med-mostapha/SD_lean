@@ -1,5 +1,7 @@
 "use client";
 
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { locate } from "@/content/sitemap";
 import Link from "next/link";
 import { useState } from "react";
 import { chapter, type ChapterSlug } from "@/content/chapters";
@@ -60,13 +62,7 @@ export function QuizChapterPage({ slug }: { slug: ChapterSlug }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <nav aria-label="Fil d'Ariane" className="pt-6 text-sm text-muted">
-        <Link href="/quiz" className="hover:text-fg">
-          Quiz
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-fg">{ch.short}</span>
-      </nav>
+      <Breadcrumbs trail={locate(`/quiz/${slug}`).trail} />
       <header className="py-6">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Quiz · {ch.title}</h1>
         <p className="mt-3 max-w-2xl text-muted sm:text-lg">

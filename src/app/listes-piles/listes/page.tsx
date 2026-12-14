@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { lpCrumbs, lpLesson, lpNav, lpTitle } from "@/content/listes";
+import { lpPath, lpLesson, lpNav, lpTitle } from "@/content/listes";
 import { C, Code, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { ListView } from "@/components/listes/ListView";
 import { ListScenario } from "@/components/listes/Scenarios";
@@ -16,7 +16,7 @@ const exemple = listNodes([10, 20, 30, 40]);
 
 export default function Page() {
   return (
-    <LessonShell crumbs={lpCrumbs("listes")} title={title} intro={lesson.intro} {...lpNav("listes")} status={<LessonStatus chapter="listes-piles" lesson="listes" />}>
+    <LessonShell path={lpPath("listes")} title={title} intro={lesson.intro} {...lpNav("listes")} status={<LessonStatus chapter="listes-piles" lesson="listes" />}>
       <Section id="definition" title="Définition">
         <Prose>
           <ul className="list-disc space-y-1 pl-5 marker:text-muted">

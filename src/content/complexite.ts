@@ -140,4 +140,4 @@ export function cxNav(slug: CxLessonSlug) {
   return { prev, next };
 }
 
-export const cxCrumbs = (slug: CxLessonSlug) => [{ href: "/complexite", label: "La complexité" }, { label: cxTitle(slug) }];
+export const cxPath = (slug: CxLessonSlug) => lessonOf("complexite", slug).href;

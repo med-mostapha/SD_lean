@@ -1,5 +1,7 @@
 "use client";
 
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { locate } from "@/content/sitemap";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { chapters } from "@/content/chapters";
@@ -48,13 +50,7 @@ export function AnnalePage({ a }: { a: Annale }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <nav aria-label="Fil d'Ariane" className="pt-6 text-sm text-muted">
-        <Link href="/annales" className="hover:text-fg">
-          Annales
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-fg">{annaleLabel(a)}</span>
-      </nav>
+      <Breadcrumbs trail={locate(a.href).trail} />
 
       <header className="py-6">
         <p className="text-sm text-muted">{a.title}</p>

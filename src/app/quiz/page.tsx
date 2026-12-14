@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChapterQuizCards, ExamHistory, Mistakes } from "@/components/quiz/QuizHub";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { locate } from "@/content/sitemap";
 
 export const metadata: Metadata = { title: "Quiz & QCM" };
 
 export default function Page() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <header className="py-8 sm:py-12">
+      <Breadcrumbs trail={locate("/quiz").trail} />
+      <header className="py-6 sm:py-8">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Quiz & QCM</h1>
         <p className="mt-3 max-w-2xl text-muted sm:text-lg">
           Entraîne-toi chapitre par chapitre, puis passe un examen blanc chronométré. Il y a des QCM, des étapes à remettre

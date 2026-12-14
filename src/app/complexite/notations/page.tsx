@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cxCrumbs, cxLesson, cxNav, cxTitle } from "@/content/complexite";
+import { cxPath, cxLesson, cxNav, cxTitle } from "@/content/complexite";
 import { LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { NotationsChart } from "@/components/complexite/NotationsChart";
 import { CasesLab } from "@/components/complexite/CasesLab";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={cxCrumbs("notations")} title={title} intro={lesson.intro} {...cxNav("notations")} status={<LessonStatus chapter="complexite" lesson="notations" />}>
+    <LessonShell path={cxPath("notations")} title={title} intro={lesson.intro} {...cxNav("notations")} status={<LessonStatus chapter="complexite" lesson="notations" />}>
       <Section id="notations" title="Les notations O, Ω et Θ">
         <Prose>
           <p>

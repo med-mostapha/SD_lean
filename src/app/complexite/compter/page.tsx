@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cxCrumbs, cxLesson, cxNav, cxTitle } from "@/content/complexite";
+import { cxPath, cxLesson, cxNav, cxTitle } from "@/content/complexite";
 import { C, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { CountLab } from "@/components/complexite/CountLab";
 import { LessonStatus } from "@/components/progress/LessonStatus";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={cxCrumbs("compter")} title={title} intro={lesson.intro} {...cxNav("compter")} status={<LessonStatus chapter="complexite" lesson="compter" />}>
+    <LessonShell path={cxPath("compter")} title={title} intro={lesson.intro} {...cxNav("compter")} status={<LessonStatus chapter="complexite" lesson="compter" />}>
       <Section id="pourquoi" title="Pourquoi mesurer ?">
         <Prose>
           <p>

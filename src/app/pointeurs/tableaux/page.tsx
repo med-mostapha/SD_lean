@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ptrCrumbs, ptrLesson, ptrNav } from "@/content/pointeurs";
+import { ptrPath, ptrLesson, ptrNav } from "@/content/pointeurs";
 import { C, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { ArrayScenario } from "@/components/pointeurs/Scenarios";
 import { AddressCalc } from "@/components/pointeurs/AddressCalc";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: lesson.title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={ptrCrumbs("tableaux")} title={lesson.title} intro={lesson.intro} {...ptrNav("tableaux")} status={<LessonStatus chapter="pointeurs" lesson="tableaux" />}>
+    <LessonShell path={ptrPath("tableaux")} title={lesson.title} intro={lesson.intro} {...ptrNav("tableaux")} status={<LessonStatus chapter="pointeurs" lesson="tableaux" />}>
       <Section id="memoire" title="Un tableau en mémoire">
         <Retenir title="Définition">
           <p>

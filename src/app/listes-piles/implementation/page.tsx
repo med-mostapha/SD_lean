@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { lpCrumbs, lpLesson, lpNav, lpTitle, pileNotions, pileStructTable } from "@/content/listes";
+import { lpPath, lpLesson, lpNav, lpTitle, pileNotions, pileStructTable } from "@/content/listes";
 import { C, Code, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { ListScenario } from "@/components/listes/Scenarios";
 import { LessonStatus } from "@/components/progress/LessonStatus";
@@ -42,7 +42,7 @@ function Table({ head, rows, mono = [0] }: { head: string[]; rows: string[][]; m
 export default function Page() {
   return (
     <LessonShell
-      crumbs={lpCrumbs("implementation")}
+      path={lpPath("implementation")}
       title={title}
       intro={lesson.intro}
       {...lpNav("implementation")}
