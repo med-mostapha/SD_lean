@@ -75,3 +75,44 @@ export function subPages(href: string): SubPage[] {
   if (href === QUIZ.href) return [...chapters.map((x) => ({ href: `/quiz/${x.slug}`, label: `Quiz · ${x.short}` })), { href: "/quiz/examen", label: "Examen blanc" }];
   return [];
 }
+
+/** Every page of the site with its label (used by the 404 suggestion and the tests). */
+export function allPages(): NavLink[] {
+  const out: NavLink[] = [HOME];
+  for (const c of chapters) out.push({ href: c.href, label: c.title }, ...lessonPages(c).map(link));
+  out.push(ANNALES, ...subPages(ANNALES.href), QUIZ, ...subPages(QUIZ.href));
+  return out;
+}
+
+/** Edit distance between two short strings (paths). */
+function distance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** Strip accents and case so "/Complexité" matches "/complexite". */
+const norm = (p: string) => clean(p).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+/**
+ * For a 404: the page the student probably meant. A small typo (edit distance ≤ 3, or ≤ a quarter
+ * of the length) wins; otherwise the deepest known section the path starts with; otherwise nothing.
+ */
+export function suggest(pathname: string): NavLink | undefined {
+  const path = norm(pathname || "/");
+  if (path === "/") return undefined;
+  const pages = allPages().filter((p) => p.href !== "/");
+  let best: NavLink | undefined;
+  let bestD = Infinity;
+  for (const p of pages) {
+    const d = distance(path, p.href);
+    if (d < bestD) [best, bestD] = [p, d];
+  }
+  if (best && bestD > 0 && bestD <= Math.max(3, Math.floor(path.length / 4))) return best;
+  if (best && bestD === 0) return best;
+  return pages.filter((p) => path.startsWith(p.href + "/")).sort((x, y) => y.href.length - x.href.length)[0];
+}

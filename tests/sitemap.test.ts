@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chapters } from "@/content/chapters";
 import { annalesMeta } from "@/content/annales/meta";
-import { lessonPages, locate, subPages } from "@/content/sitemap";
+import { allPages, lessonPages, locate, subPages, suggest } from "@/content/sitemap";
 
 describe("locate", () => {
   it("home has no section and a one-crumb trail", () => {
@@ -57,5 +57,26 @@ describe("subPages", () => {
     for (const href of ["/annales", "/quiz", ...chapters.map((c) => c.href)]) {
       for (const s of subPages(href)) expect(locate(s.href).section?.href).toBe(href);
     }
+  });
+});
+
+describe("404 suggestion", () => {
+  it("every page of allPages() is located", () => {
+    for (const p of allPages()) expect(locate(p.href).trail.at(-1)?.label).not.toBe("Page introuvable");
+  });
+
+  it("a typo, a missing letter or accents lead to the right page", () => {
+    expect(suggest("/tris/selections")?.href).toBe("/tris/selection");
+    expect(suggest("/tris/bule")?.href).toBe("/tris/bulles");
+    expect(suggest("/Complexité")?.href).toBe("/complexite");
+    expect(suggest("/pointeur/bases")?.href).toBe("/pointeurs/bases");
+    expect(suggest("/listes-piles/pile")?.href).toBe("/listes-piles/piles");
+  });
+
+  it("an unknown page inside a section suggests the section; nonsense suggests nothing", () => {
+    expect(suggest("/pointeurs/une-page-qui-n-existe-pas")?.href).toBe("/pointeurs");
+    expect(suggest("/annales/cc-2019-rattrapage-session-2")?.href).toBe("/annales");
+    expect(suggest("/zzzzzzzzzzzzzzzzzzzzzzzzz")).toBeUndefined();
+    expect(suggest("/")).toBeUndefined();
   });
 });
