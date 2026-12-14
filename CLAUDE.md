@@ -204,6 +204,11 @@ tests/                  algorithms.test.ts
 - Progress `src/lib/quiz-progress.ts` (localStorage `sdlearn:quiz`): best / last % per chapter (shown on `/quiz` and on the home cards), last 5 exams, last 20 mistakes (whole questions; a right answer removes one). Lesson QCMs still save to `sdlearn:progress` and also feed the mistakes.
 - Body text has `font-variant-ligatures: none`: the sans font drew `->` as an arrow.
 
+## Phase 8 notes (navigation, in progress)
+- `locate(pathname)` in `src/content/sitemap.ts` (pure, tested in `tests/sitemap.test.ts`) gives the section, the breadcrumb trail from Accueil and the lesson position (index / count / prev / next). `subPages(href)` lists a section's pages for the phone menu (lessons carry their chapter for the ✓).
+- `<Breadcrumbs>`: "‹ Parent" on phones, full trail from 640 px. Lessons show "Leçon i sur n" with ‹ › at the top.
+- Navbar on phones / tablets: the current section next to the logo; the menu opens the current section's pages (✓ = lesson done, current page highlighted), focus starts on the current page, Tab stays in header + menu, Escape closes and gives focus back to the button.
+
 ## Visual checks
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.
 

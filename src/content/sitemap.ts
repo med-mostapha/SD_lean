@@ -64,10 +64,13 @@ export function locate(pathname: string): Location {
   return { trail: [HOME, { label: "Page introuvable" }] };
 }
 
+/** A sub-page in the phone menu; a lesson carries its chapter so the menu can show ✓ when it is done. */
+export type SubPage = NavLink & { lesson?: { chapter: ChapterSlug; lesson: Lesson } };
+
 /** Sub-pages listed under a section in the phone menu. */
-export function subPages(href: string): NavLink[] {
+export function subPages(href: string): SubPage[] {
   const c = chapters.find((x) => x.href === href);
-  if (c) return lessonPages(c).map(link);
+  if (c) return lessonPages(c).map((l) => ({ ...link(l), lesson: { chapter: c.slug, lesson: l } }));
   if (href === ANNALES.href) return annales.map((a) => ({ href: a.href, label: annaleLabel(a) }));
   if (href === QUIZ.href) return [...chapters.map((x) => ({ href: `/quiz/${x.slug}`, label: `Quiz · ${x.short}` })), { href: "/quiz/examen", label: "Examen blanc" }];
   return [];
