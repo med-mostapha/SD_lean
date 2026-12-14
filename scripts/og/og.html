@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!--
+  Source of src/app/opengraph-image.png (link preview, 1200 × 630).
+  Render it again with: node scripts/og/render.mjs
+  Same look as the site (dark theme, Geist, course colour meanings). No glow, no gradient.
+  The array is a real step of the course's selection sort on [10, 12, 25, 30, 2, 17, 4]:
+  after pass 1 the array is [2, 12, 25, 30, 10, 17, 4]; now i = 1, min = 1, j = 4, and 10 < 12.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Geist"; src: url("../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url("../../node_modules/next/dist/next-devtools/server/font/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; }
+  :root {
+    --bg: #05060a; --elev: #0b0d14; --line: rgba(255, 255, 255, 0.09); --grid: rgba(255, 255, 255, 0.03);
+    --fg: #e6e9f2; --muted: #8a90a6;
+    --active: #22d3ee; --ptr: #a78bfa; --cmp: #fbbf24; --ok: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background-color: var(--bg);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px; background-position: -1px -1px;
+    color: var(--fg); font-family: "Geist", sans-serif; font-variant-ligatures: none;
+    padding: 56px 64px; display: flex; flex-direction: column;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
+  .logo .bars { display: flex; align-items: flex-end; gap: 5px; height: 40px; }
+  .logo .bars span { width: 10px; border-radius: 3px; }
+  .logo .muted, .muted { color: var(--muted); }
+  .tagline { font-size: 21px; color: var(--muted); }
+  h1 { margin-top: 40px; font-size: 64px; line-height: 1.06; font-weight: 700; letter-spacing: -0.035em; }
+  .chapters { margin-top: 18px; font-size: 25px; color: var(--muted); }
+  .chapters b { color: var(--fg); font-weight: 500; }
+  .panel {
+    margin-top: auto; background: var(--elev); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px 28px 20px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .row { display: flex; align-items: flex-start; gap: 22px; }
+  .name { font-family: "Geist Mono", monospace; font-size: 22px; color: var(--muted); padding-top: 18px; width: 18px; }
+  .cells { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; align-items: center; width: 64px; }
+  .cell {
+    width: 64px; height: 64px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg);
+    display: grid; place-items: center; font-family: "Geist Mono", monospace; font-size: 27px; font-weight: 600;
+  }
+  .cell.ok { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+  .cell.min { background: var(--active); border-color: var(--active); color: var(--bg); }
+  .cell.cmp { background: var(--cmp); border-color: var(--cmp); color: var(--bg); }
+  .idx { margin-top: 6px; font-family: "Geist Mono", monospace; font-size: 15px; color: var(--muted); }
+  .ptr { margin-top: 4px; display: flex; flex-direction: column; align-items: center; color: var(--ptr); font-family: "Geist Mono", monospace; font-size: 17px; font-weight: 600; line-height: 1.15; min-height: 42px; }
+  .ptr svg { display: block; }
+  .side { margin-left: auto; display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; padding: 4px 0 6px; }
+  .msg { font-family: "Geist Mono", monospace; font-size: 20px; line-height: 1.5; }
+  .msg .k { color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 16px; color: var(--muted); max-width: 400px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="logo">
+      <span class="bars"><span style="height:40%;background:var(--ok)"></span><span style="height:70%;background:var(--active)"></span><span style="height:100%;background:var(--ptr)"></span></span>
+      <span>SD<span class="muted">Learn</span></span>
+    </div>
+    <p class="tagline">Animations pas à pas · QCM · Annales</p>
+  </div>
+
+  <h1>Les structures de données,<br />étape par étape.</h1>
+  <p class="chapters"><b>Complexité</b> · <b>Pointeurs &amp; tableaux</b> · <b>Tris</b> · <b>Listes &amp; piles</b></p>
+
+  <div class="panel">
+    <div class="row">
+      <span class="name">T</span>
+      <div class="cells" id="cells"></div>
+      <div class="side">
+        <p class="msg"><span class="k">Tri par sélection</span><br />T[4] = 10 &lt; T[min] = 12 ?<br />Oui : min ← 4</p>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--cmp)"></i>comparaison</span>
+          <span><i class="sw" style="background:var(--active)"></i>minimum</span>
+          <span><i class="sw" style="background:var(--ok)"></i>trié</span>
+          <span><i class="sw" style="background:var(--ptr)"></i>indice</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const T = [2, 12, 25, 30, 10, 17, 4];
+    const mark = { 0: "ok", 1: "min", 4: "cmp" };
+    const ptrs = { 1: ["i", "min"], 4: ["j"] };
+    const tri = '<svg width="14" height="10" viewBox="0 0 14 10"><path d="M7 0 14 10H0Z" fill="currentColor"/></svg>';
+    document.getElementById("cells").innerHTML = T.map((v, k) =>
+      `<div class="col"><div class="cell ${mark[k] ?? ""}">${v}</div><span class="idx">${k}</span>` +
+      `<div class="ptr">${ptrs[k] ? tri + ptrs[k].map((p) => `<span>${p}</span>`).join("") : ""}</div></div>`
+    ).join("");
+  </script>
+</body>
+</html>
