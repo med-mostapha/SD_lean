@@ -5,7 +5,7 @@ export function Footer() {
         <p>
           Basé sur le cours <span className="text-fg">Structures de données</span> — 2025/2026.
         </p>
-        <p>Apprendre en voyant chaque étape.</p>
+        <p>Mohamed Elmoustapha Mohamedhen</p>
       </div>
     </footer>
   );
