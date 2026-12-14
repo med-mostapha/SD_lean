@@ -1,3 +1,4 @@
+import { lessonOf } from "./chapters";
 import type { QcmQuestion } from "./tris";
 
 export type PtrLessonSlug = "bases" | "parametres" | "tableaux" | "dynamique" | "taille-capacite";
@@ -270,4 +271,4 @@ export function ptrNav(slug: PtrLessonSlug) {
   return { prev, next };
 }
 
-export const ptrCrumbs = (slug: PtrLessonSlug) => [{ href: "/pointeurs", label: "Pointeurs & tableaux" }, { label: ptrLesson(slug).title }];
+export const ptrPath = (slug: PtrLessonSlug) => lessonOf("pointeurs", slug).href;

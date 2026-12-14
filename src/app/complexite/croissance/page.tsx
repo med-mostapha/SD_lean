@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cxCrumbs, cxLesson, cxNav, cxTitle } from "@/content/complexite";
+import { cxPath, cxLesson, cxNav, cxTitle } from "@/content/complexite";
 import { summaryTable } from "@/content/tris";
 import { arrayCostTable } from "@/content/pointeurs";
 import { LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={cxCrumbs("croissance")} title={title} intro={lesson.intro} {...cxNav("croissance")} status={<LessonStatus chapter="complexite" lesson="croissance" />}>
+    <LessonShell path={cxPath("croissance")} title={title} intro={lesson.intro} {...cxNav("croissance")} status={<LessonStatus chapter="complexite" lesson="croissance" />}>
       <Section id="courbes" title="Courbes de croissance">
         <Prose>
           <p>

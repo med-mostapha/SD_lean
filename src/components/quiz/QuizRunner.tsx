@@ -10,6 +10,16 @@ import { isComplete, isCorrect, type Answer, type QuizQuestion, type QuizResultI
 import { Code } from "@/components/ui/Lesson";
 import { Rich } from "@/components/ui/Rich";
 import { Cells, ChoiceItem, NumberItem, OrderItem } from "./Items";
+import { parseRun, readRun, saveRun } from "@/lib/run-store";
+
+/** What is saved for the tab when the runner has a `persist` key. */
+type RunnerState = { answers: (Answer | null)[]; locked: boolean[]; finished: boolean; phase: "quiz" | "result"; k: number };
+
+function restore(key: string | undefined, n: number): RunnerState | null {
+  if (!key) return null;
+  const s = parseRun<RunnerState>(readRun(key));
+  return s && s.answers?.length === n && s.locked?.length === n && s.k >= 0 && s.k < n ? s : null;
+}
 
 const navBtn =
   "grid size-11 shrink-0 place-items-center rounded-xl border border-line transition-colors hover:border-muted disabled:opacity-35 disabled:hover:border-line";
@@ -37,25 +47,36 @@ type Props = {
   restartLabel?: string;
   /** Extra content under the result (links…). */
   resultExtra?: React.ReactNode;
+  /**
+   * Saves answers and position for the tab under this key (run-store), and starts from them.
+   * Only for a runner mounted after hydration (it reads sessionStorage when it mounts).
+   */
+  persist?: string;
 };
 
 /**
  * A quiz in one card: one question at a time, dots and ‹ › to move, then a result view with the review.
  * Handles every question kind (QCM, order, output, next array state, number).
  */
-export function QuizRunner({ questions, mode, seed = 1, exam, onFinish, onRestart, restartLabel = "Recommencer", resultExtra }: Props) {
+export function QuizRunner({ questions, mode, seed = 1, exam, onFinish, onRestart, restartLabel = "Recommencer", resultExtra, persist }: Props) {
   const n = questions.length;
   const ids = useId();
   const shuffles = useMemo(() => {
     const rng = rngOf(seed);
     return questions.map((q) => (q.kind === "order" ? scrambled(rng, q.steps.length) : []));
   }, [questions, seed]);
-  const [answers, setAnswers] = useState<(Answer | undefined)[]>(() => questions.map(() => undefined));
-  const [locked, setLocked] = useState<boolean[]>(() => questions.map(() => false));
-  const [finished, setFinished] = useState(false);
-  const [phase, setPhase] = useState<"quiz" | "result">("quiz");
-  const [k, setK] = useState(0);
-  const [now, setNow] = useState(() => exam?.startedAt ?? 0);
+  const [saved] = useState(() => restore(persist, n));
+  const [answers, setAnswers] = useState<(Answer | undefined)[]>(() => saved?.answers.map((a) => a ?? undefined) ?? questions.map(() => undefined));
+  const [locked, setLocked] = useState<boolean[]>(() => saved?.locked ?? questions.map(() => false));
+  const [finished, setFinished] = useState(saved?.finished ?? false);
+  const [phase, setPhase] = useState<"quiz" | "result">(saved?.phase ?? "quiz");
+  const [k, setK] = useState(saved?.k ?? 0);
+  // A restored exam counts the time spent away: start from the real clock, not from startedAt.
+  const [now, setNow] = useState(() => (exam ? (saved ? Date.now() : exam.startedAt) : 0));
+
+  useEffect(() => {
+    if (persist) saveRun(persist, { answers: answers.map((a) => a ?? null), locked, finished, phase, k } satisfies RunnerState);
+  }, [persist, answers, locked, finished, phase, k]);
 
   const results = (a = answers): QuizResultItem[] => questions.map((q, i) => ({ q, answer: a[i], right: isCorrect(q, a[i]) }));
   const score = results().filter((r) => r.right).length;

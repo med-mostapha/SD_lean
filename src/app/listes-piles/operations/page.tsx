@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { lpCrumbs, lpLesson, lpNav, lpTitle } from "@/content/listes";
+import { lpPath, lpLesson, lpNav, lpTitle } from "@/content/listes";
 import { listOps } from "@/lib/scenarios/linkedList";
 import { C, Code, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { ListOpsLab } from "@/components/listes/ListOpsLab";
@@ -24,7 +24,7 @@ const examples: Record<string, string> = {
 
 export default function Page() {
   return (
-    <LessonShell crumbs={lpCrumbs("operations")} title={title} intro={lesson.intro} {...lpNav("operations")} status={<LessonStatus chapter="listes-piles" lesson="operations" />}>
+    <LessonShell path={lpPath("operations")} title={title} intro={lesson.intro} {...lpNav("operations")} status={<LessonStatus chapter="listes-piles" lesson="operations" />}>
       <Section id="operations" title="Types et opérations">
         <Prose>
           <p>

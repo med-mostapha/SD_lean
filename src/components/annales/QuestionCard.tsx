@@ -48,9 +48,9 @@ export function QuestionCard({
   return (
     <article className="glass min-w-0 rounded-xl p-4 sm:p-5" aria-labelledby={`${ids}-t`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h4 id={`${ids}-t`} className="font-semibold">
+        <h3 id={`${ids}-t`} className="font-semibold">
           {q.label ? `Question ${q.label}` : "Question"}
-        </h4>
+        </h3>
         {check && (
           <span className={`rounded-md border px-2 py-0.5 text-xs ${check === "ok" ? "border-ok text-ok" : "border-line text-muted"}`}>
             {check === "ok" ? "✓ Réussi" : "À revoir"}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ptrCrumbs, ptrLesson, ptrNav } from "@/content/pointeurs";
+import { ptrPath, ptrLesson, ptrNav } from "@/content/pointeurs";
 import { C, Code, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { MatrixScenario, MemoryScenario } from "@/components/pointeurs/Scenarios";
 import { Qcm } from "@/components/quiz/Qcm";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: lesson.title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={ptrCrumbs("dynamique")} title={lesson.title} intro={lesson.intro} {...ptrNav("dynamique")} status={<LessonStatus chapter="pointeurs" lesson="dynamique" />}>
+    <LessonShell path={ptrPath("dynamique")} title={lesson.title} intro={lesson.intro} {...ptrNav("dynamique")} status={<LessonStatus chapter="pointeurs" lesson="dynamique" />}>
       <Section id="dynamique" title="8. Variables dynamiques / statiques">
         <Prose>
           <p>

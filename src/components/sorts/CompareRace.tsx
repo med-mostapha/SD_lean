@@ -136,7 +136,7 @@ export function CompareRace() {
                 type="button"
                 onClick={() => setSpeed(k)}
                 aria-pressed={speed === k}
-                className={`min-h-9 rounded-md px-2.5 font-mono text-xs ${speed === k ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
+                className={`min-h-11 min-w-11 rounded-md px-2.5 font-mono text-xs ${speed === k ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
               >
                 {s.label}
               </button>
@@ -152,7 +152,7 @@ export function CompareRace() {
             return (
               <li key={r.algo} className="glass rounded-xl p-3 sm:p-4">
                 <div className="mb-3 flex items-baseline justify-between gap-2">
-                  <h3 className="font-semibold">{sortLessons[r.algo].title}</h3>
+                  <h2 className="font-semibold">{sortLessons[r.algo].title}</h2>
                   <span className={`font-mono text-xs ${done ? "text-ok" : "text-muted"}`}>
                     {done ? `terminé · ${order.indexOf(r.algo) === 0 ? "1er" : `${order.indexOf(r.algo) + 1}e`}` : `étape ${i + 1}/${r.frames.length}`}
                   </span>

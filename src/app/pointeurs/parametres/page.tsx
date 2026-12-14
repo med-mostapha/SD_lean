@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ptrCrumbs, ptrLesson, ptrNav } from "@/content/pointeurs";
+import { ptrPath, ptrLesson, ptrNav } from "@/content/pointeurs";
 import { C, LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { SwapLab } from "@/components/pointeurs/Scenarios";
 import { SymbolGame } from "@/components/pointeurs/SymbolGame";
@@ -19,7 +19,7 @@ const rules: [string, string, string, string][] = [
 
 export default function Page() {
   return (
-    <LessonShell crumbs={ptrCrumbs("parametres")} title={lesson.title} intro={lesson.intro} {...ptrNav("parametres")} status={<LessonStatus chapter="pointeurs" lesson="parametres" />}>
+    <LessonShell path={ptrPath("parametres")} title={lesson.title} intro={lesson.intro} {...ptrNav("parametres")} status={<LessonStatus chapter="pointeurs" lesson="parametres" />}>
       <Section id="probleme" title="4. Passage des paramètres dans une fonction">
         <Prose>
           <p>

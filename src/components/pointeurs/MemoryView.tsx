@@ -140,7 +140,7 @@ export function MemoryView({ frame }: { frame: MemFrame }) {
                 animate={{ opacity: 1, scale: 1 }}
                 className={`rounded-xl border p-3 ${isHeap ? "border-dashed border-muted/50" : "border-line"}`}
               >
-                <h4 className="mb-2 w-0 min-w-full font-mono text-xs leading-snug text-muted">{r}</h4>
+                <p className="mb-2 w-0 min-w-full font-mono text-xs leading-snug text-muted">{r}</p>
                 <div className="space-y-3">
                   {frame.cells
                     .filter((c) => c.region === r)

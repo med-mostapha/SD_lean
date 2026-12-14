@@ -1,12 +1,16 @@
 "use client";
 
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { locate } from "@/content/sitemap";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { chapters, type ChapterSlug } from "@/content/chapters";
 import { examSession } from "@/lib/quiz/session";
 import type { QuizQuestion } from "@/lib/quiz/types";
 import { recordAnswers, saveExam } from "@/lib/quiz-progress";
 import { QuizRunner } from "./QuizRunner";
+import { clearRun, clearRuns, saveRun, useRun } from "@/lib/run-store";
+import { EXAM_RUN, validExamRun, type ExamRun } from "@/lib/quiz/exam-run";
 import { ExamHistory } from "./QuizHub";
 
 const LENGTHS = [
@@ -14,34 +18,34 @@ const LENGTHS = [
   { n: 20, minutes: 30 },
 ] as const;
 
-type Session = { seed: number; startedAt: number; minutes: number; slugs: ChapterSlug[]; questions: QuizQuestion[] };
+type Session = ExamRun & { questions: QuizQuestion[] };
 
 /** /quiz/examen: choose the chapters and the length, then a timed mixed quiz with the correction at the end. */
 export function ExamPage() {
   const ids = useId();
   const [slugs, setSlugs] = useState<ChapterSlug[]>(chapters.map((c) => c.slug));
   const [len, setLen] = useState(1);
-  const [session, setSession] = useState<Session | null>(null);
+  const run = useRun<ExamRun>(EXAM_RUN, validExamRun);
+  const session = useMemo<Session | null>(() => (run ? { ...run, questions: examSession(run.seed, run.slugs, run.n) } : null), [run]);
 
   const start = () => {
     if (slugs.length === 0) return;
     const now = Date.now();
     const seed = now % 2_147_483_647;
     const { n, minutes } = LENGTHS[len];
-    setSession({ seed, startedAt: now, minutes, slugs, questions: examSession(seed, slugs, n) });
+    clearRuns(`${EXAM_RUN}:`);
+    saveRun(EXAM_RUN, { seed, startedAt: now, minutes, n, slugs } satisfies ExamRun);
     window.scrollTo({ top: 0 });
+  };
+  const reset = () => {
+    clearRuns(`${EXAM_RUN}:`);
+    clearRun(EXAM_RUN);
   };
   const toggle = (s: ChapterSlug) => setSlugs((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : chapters.map((c) => c.slug).filter((x) => x === s || cur.includes(x))));
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <nav aria-label="Fil d'Ariane" className="pt-6 text-sm text-muted">
-        <Link href="/quiz" className="hover:text-fg">
-          Quiz
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-fg">Examen blanc</span>
-      </nav>
+      <Breadcrumbs trail={locate("/quiz/examen").trail} />
       <header className="py-6">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Examen blanc</h1>
         <p className="mt-3 max-w-2xl text-muted sm:text-lg">
@@ -53,6 +57,7 @@ export function ExamPage() {
       {session ? (
         <QuizRunner
           key={session.seed}
+          persist={`${EXAM_RUN}:${session.seed}`}
           questions={session.questions}
           seed={session.seed}
           mode="exam"
@@ -62,12 +67,13 @@ export function ExamPage() {
               at: Date.now(),
               score: res.filter((r) => r.right).length,
               total: res.length,
-              minutes: Math.max(1, Math.round((Date.now() - session.startedAt) / 60_000)),
+              // Capped: an exam left open in a tab ends at its time limit.
+              minutes: Math.min(session.minutes, Math.max(1, Math.round((Date.now() - session.startedAt) / 60_000))),
               chapters: session.slugs,
             });
             recordAnswers(res);
           }}
-          onRestart={() => setSession(null)}
+          onRestart={reset}
           restartLabel="Nouvel examen"
           resultExtra={
             <Link href="/quiz" className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-medium hover:border-muted">

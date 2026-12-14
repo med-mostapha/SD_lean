@@ -21,7 +21,7 @@ Guidance for Claude Code when working in this repository.
 - [x] Phase 5 — Linked lists & stacks chapter
 - [x] Phase 6 — Annales: past devoirs (corrections, animations, mode devoir)
 - [x] Phase 7 — QCM bank / quizzes / exam mode / progress
-- [ ] Phase 8 — Finishing: responsive, accessibility, reduced motion, production build
+- [x] Phase 8 — Finishing: navigation (where am I / way back), responsive, accessibility, reduced motion, production build
 
 ## Plan — SD_learn, an animated Next.js site for learning data structures
 
@@ -204,7 +204,23 @@ tests/                  algorithms.test.ts
 - Progress `src/lib/quiz-progress.ts` (localStorage `sdlearn:quiz`): best / last % per chapter (shown on `/quiz` and on the home cards), last 5 exams, last 20 mistakes (whole questions; a right answer removes one). Lesson QCMs still save to `sdlearn:progress` and also feed the mistakes.
 - Body text has `font-variant-ligatures: none`: the sans font drew `->` as an arrow.
 
+## Phase 8 notes (navigation and finishing)
+- `locate(pathname)` in `src/content/sitemap.ts` (pure, tested in `tests/sitemap.test.ts`) gives the section, the breadcrumb trail from Accueil and the lesson position (index / count / prev / next). `subPages(href)` lists a section's pages for the phone menu (lessons carry their chapter for the ✓).
+- `<Breadcrumbs>`: "‹ Parent" on phones, full trail from 640 px. Lessons show "Leçon i sur n" with ‹ › at the top.
+- Navbar on phones / tablets: the current section next to the logo; the menu opens the current section's pages (✓ = lesson done, current page highlighted), focus starts on the current page, Tab stays in header + menu, Escape closes and gives focus back to the button.
+- "Plan de la page" (`src/components/ui/PagePlan.tsx`): a bottom-right button, shown after 480 px of scroll, opens a native modal `<dialog>` listing every `section[data-plan]` inside the closest `[data-plan-root]` (read on click, current section marked). `ui/Lesson` `Section`, the sort pages and the annale exercises set `data-plan`; their roots have `pb-24` so the button never covers the last link.
+- In-page jumps use `jumpTo(id)` / `jumpToTop(root)` from `src/lib/jump.ts`: `history.replaceState` (no new history entry, "back" leaves the page in one step), smooth scroll unless reduced motion, focus moved to the heading. Never use a plain `href="#…"` for in-page navigation.
+- Work in progress is kept for the browser tab in `src/lib/run-store.ts` (sessionStorage `sdlearn:run:<key>`, memory fallback; `useRun(key, valid)` is hydration-safe through `useSyncExternalStore`; `saveRun` / `clearRun` / `clearRuns(prefix)`). Keys: `examen` (`ExamRun` in `src/lib/quiz/exam-run.ts`: seed, startedAt, minutes, n, slugs), `quiz:<chapitre>` (seed), `devoir:<slug>` (start, took, drafts). Questions are rebuilt from the seed. `QuizRunner persist="<key>:<seed>"` saves answers / locked / position / finished; only for a runner mounted after hydration (the lesson QCMs are not saved). Timers use the real clock: an exam or devoir left open ends at its limit; the saved exam duration is capped at the limit. `/quiz` shows "Reprendre l'examen" while one is running.
+- 404 / errors: `src/app/not-found.tsx` (inside the root layout; `NotFoundHelp` in `<Suspense>` reads the path and shows `suggest(path)` from the sitemap: a typo within edit distance ≤ 3, accents ignored, else the deepest section the path starts with; plus "Page précédente" and `SiteLinks`, every lesson). `src/app/error.tsx` uses the Next 16 `retry()` prop (not `reset`); do not name the component `Error` (it would shadow the global used by `instanceof`). `global-error.tsx` has its own `<html lang="fr">` and imports `globals.css`. The footer lists every section.
+- `tests/sitemap.test.ts` scans `src/app` for every `page.tsx`: **a new page must be added to the sitemap** (`allPages()` / `locate()`), or the test fails.
+- Contrast: every text color token is ≥ 4.5:1 on `--bg`, `--bg-elev` and `--card` in both themes. Light mode uses the 700 shades (`--active #0e7490`, `--cmp #b45309`, `--swp #be123c`, `--ok #047857`) because the colors are also fills under `text-bg`. Check any new color with the WCAG formula before using it as text.
+- Touch targets ≥ 44 px also from 640 px up (tablets): breadcrumb links, speed buttons (`min-h-11 min-w-11`), "Revoir" links. Links inside a sentence are exempt.
+- Headings never skip a level (h2 → h3). Labels inside a diagram (memory regions) are `<p>`, not headings.
+- Reduced motion: CSS rule in `globals.css` + `MotionConfig reducedMotion="user"` + `jumpTo`; checked at runtime (0 running animations after a step, 6–12 without).
+- `Providers` re-applies the saved theme in a layout effect (`applySavedTheme`): when React renders the document again on the client (after a server-render error), `<html>` would otherwise fall back to `data-theme="dark"`.
+
 ## Visual checks
+Phase 8 sweep (to repeat before a release): every page at 360 px dark, 768 px dark and 1280 px light. Each page is scrolled through, then checked for console errors and warnings, horizontal overflow, controls without an accessible name, duplicate ids, exactly one `<h1>`, heading skips, images without alt, and (below 800 px) touch targets under 44 px. The only accepted results are the sr-only skip link and the 404 response logged on the 404 page.
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.
 
 ## Conventions

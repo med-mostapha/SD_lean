@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { lpCrumbs, lpLesson, lpNav, lpTitle } from "@/content/listes";
+import { lpPath, lpLesson, lpNav, lpTitle } from "@/content/listes";
 import { LessonShell, Prose, Retenir, Section } from "@/components/ui/Lesson";
 import { StackScenario } from "@/components/listes/Scenarios";
 import { StackLab } from "@/components/listes/StackLab";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title };
 
 export default function Page() {
   return (
-    <LessonShell crumbs={lpCrumbs("piles")} title={title} intro={lesson.intro} {...lpNav("piles")} status={<LessonStatus chapter="listes-piles" lesson="piles" />}>
+    <LessonShell path={lpPath("piles")} title={title} intro={lesson.intro} {...lpNav("piles")} status={<LessonStatus chapter="listes-piles" lesson="piles" />}>
       <Section id="lifo" title="Définition : une pile d'assiettes">
         <Prose>
           <p>

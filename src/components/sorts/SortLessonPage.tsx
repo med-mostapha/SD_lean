@@ -5,10 +5,14 @@ import type { SortAlgo } from "@/lib/algorithms/types";
 import { Qcm } from "@/components/quiz/Qcm";
 import { LessonStatus } from "@/components/progress/LessonStatus";
 import { SortStudio } from "./SortStudio";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { LessonPosition } from "@/components/ui/Lesson";
+import { PagePlan } from "@/components/ui/PagePlan";
+import { locate } from "@/content/sitemap";
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-20 border-t border-line py-10">
+    <section id={id} data-plan={title} aria-labelledby={`${id}-t`} className="scroll-mt-20 border-t border-line py-10">
       <h2 id={`${id}-t`} className="text-xl font-bold tracking-tight sm:text-2xl">
         {title}
       </h2>
@@ -23,18 +27,15 @@ export function SortLessonPage({ algo }: { algo: SortAlgo }) {
   const prev = pos > 0 ? sortLessons[sortOrder[pos - 1]] : null;
   const next = pos < sortOrder.length - 1 ? sortLessons[sortOrder[pos + 1]] : null;
   const c = l.complexity;
+  const loc = locate(l.href);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <nav aria-label="Fil d'Ariane" className="pt-6 text-sm text-muted">
-        <Link href="/tris" className="hover:text-fg">
-          Les tris
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-fg">{l.title}</span>
-      </nav>
+    <div data-plan-root className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      <PagePlan />
+      <Breadcrumbs trail={loc.trail} />
 
       <header className="py-6">
+        {loc.lesson && <LessonPosition lesson={loc.lesson} chapter={loc.trail[1]?.label ?? ""} />}
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{l.title}</h1>
         <p className="mt-3 max-w-2xl text-muted sm:text-lg">{l.intro}</p>
         <div className="mt-5">

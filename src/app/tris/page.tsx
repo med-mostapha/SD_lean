@@ -3,6 +3,8 @@ import Link from "next/link";
 import { sortLessons, sortOrder, summaryTable } from "@/content/tris";
 import { MarkDone } from "@/components/ui/MarkDone";
 import { LessonCard } from "@/components/progress/LessonCard";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { locate } from "@/content/sitemap";
 
 export const metadata: Metadata = { title: "Les algorithmes de tri" };
 
@@ -19,7 +21,8 @@ export default function Page() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
       <MarkDone chapter="tris" section="introduction" />
-      <header className="py-8 sm:py-12">
+      <Breadcrumbs trail={locate("/tris").trail} />
+      <header className="py-6 sm:py-8">
         <p className="text-sm text-muted">Chapitre 3</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Les algorithmes de tri</h1>
         <p className="mt-3 max-w-2xl text-muted sm:text-lg">

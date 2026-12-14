@@ -179,7 +179,7 @@ export function lpNav(slug: LpLessonSlug) {
   return { prev, next };
 }
 
-export const lpCrumbs = (slug: LpLessonSlug) => [{ href: "/listes-piles", label: "Listes chaînées & piles" }, { label: lpTitle(slug) }];
+export const lpPath = (slug: LpLessonSlug) => lessonOf("listes-piles", slug).href;
 
 /** Slide 55: the stack structure, line by line. */
 export const pileStructTable: [string, string, string][] = [

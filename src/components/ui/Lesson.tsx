@@ -2,13 +2,37 @@ import type { CodeLang } from "@/lib/highlight";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CodeText } from "./CodeText";
+import { PagePlan } from "./PagePlan";
+import { Breadcrumbs } from "./Breadcrumbs";
+import { locate, type Location } from "@/content/sitemap";
 
-type Crumb = { href?: string; label: string };
+/** "Leçon 2 sur 5 · Chapitre", with small ‹ › links to the neighbouring lessons. */
+export function LessonPosition({ lesson, chapter }: { lesson: NonNullable<Location["lesson"]>; chapter: string }) {
+  const small = "grid size-11 shrink-0 place-items-center rounded-lg border border-line hover:border-muted";
+  return (
+    <div className="mb-2 flex items-center gap-2 text-sm text-muted">
+      <p className="min-w-0 flex-1 truncate">
+        Leçon {lesson.index} sur {lesson.count} · {chapter}
+      </p>
+      {lesson.prev && (
+        <Link href={lesson.prev.href} className={small} aria-label={`Leçon précédente : ${lesson.prev.label}`} title={lesson.prev.label}>
+          <ChevronLeft className="size-4" aria-hidden />
+        </Link>
+      )}
+      {lesson.next && (
+        <Link href={lesson.next.href} className={small} aria-label={`Leçon suivante : ${lesson.next.label}`} title={lesson.next.label}>
+          <ChevronRight className="size-4" aria-hidden />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 type NavLink = { href: string; label: string };
 
 /** Page frame of a lesson: breadcrumb, title, intro, content, previous / next links. */
 export function LessonShell({
-  crumbs,
+  path,
   title,
   intro,
   prev,
@@ -16,7 +40,8 @@ export function LessonShell({
   status,
   children,
 }: {
-  crumbs: Crumb[];
+  /** The page's path: gives the breadcrumb and the lesson's place in the chapter (see locate()). */
+  path: string;
   title: string;
   intro: React.ReactNode;
   prev?: NavLink;
@@ -25,23 +50,13 @@ export function LessonShell({
   status?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const loc = locate(path);
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <nav aria-label="Fil d'Ariane" className="pt-6 text-sm text-muted">
-        {crumbs.map((c, k) => (
-          <span key={c.label}>
-            {k > 0 && <span className="mx-2">/</span>}
-            {c.href ? (
-              <Link href={c.href} className="hover:text-fg">
-                {c.label}
-              </Link>
-            ) : (
-              <span className="text-fg">{c.label}</span>
-            )}
-          </span>
-        ))}
-      </nav>
+    <div data-plan-root className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      <PagePlan />
+      <Breadcrumbs trail={loc.trail} />
       <header className="py-6">
+        {loc.lesson && <LessonPosition lesson={loc.lesson} chapter={loc.trail[1]?.label ?? ""} />}
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
         <div className="mt-3 max-w-2xl text-muted sm:text-lg">{intro}</div>
         {status && <div className="mt-5">{status}</div>}
@@ -79,7 +94,7 @@ export function LessonShell({
 
 export function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-20 border-t border-line py-10">
+    <section id={id} data-plan={title} aria-labelledby={`${id}-t`} className="scroll-mt-20 border-t border-line py-10">
       <h2 id={`${id}-t`} className="text-xl font-bold tracking-tight sm:text-2xl">
         {title}
       </h2>
