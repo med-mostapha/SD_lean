@@ -132,6 +132,11 @@ body {
   outline-offset: 2px;
 }
 
+/* Headings focused by a jump (jumpTo): focus moves for screen readers, no ring on a title. */
+:is(h1, h2)[tabindex="-1"]:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -1,5 +1,7 @@
 "use client";
 
+import { PagePlan } from "@/components/ui/PagePlan";
+import { jumpTo } from "@/lib/jump";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { locate } from "@/content/sitemap";
 import Link from "next/link";
@@ -49,7 +51,8 @@ export function AnnalePage({ a }: { a: Annale }) {
   const left = mode.kind === "devoir" ? limit - (mode.now - mode.start) : 0;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+    <div data-plan-root className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      <PagePlan />
       <Breadcrumbs trail={locate(a.href).trail} />
 
       <header className="py-6">
@@ -134,7 +137,15 @@ export function AnnalePage({ a }: { a: Annale }) {
       </p>
       <nav aria-label="Exercices" className="mt-2 flex flex-wrap gap-2">
         {a.exercises.map((ex, k) => (
-          <a key={ex.id} href={`#${a.slug}-${ex.id}`} className="flex min-h-11 items-center rounded-lg border border-line px-3 text-sm hover:border-muted">
+          <a
+            key={ex.id}
+            href={`#${a.slug}-${ex.id}`}
+            onClick={(e) => {
+              // Jump without a new history entry: "back" leaves the paper in one step.
+              e.preventDefault();
+              jumpTo(`${a.slug}-${ex.id}`);
+            }}
+            className="flex min-h-11 items-center rounded-lg border border-line px-3 text-sm hover:border-muted">
             Exercice {k + 1}
             <span className="ml-1.5 text-muted">
               · {ex.points} pts{ex.bonus ? " bonus" : ""}
@@ -145,7 +156,7 @@ export function AnnalePage({ a }: { a: Annale }) {
 
       <div id="sujet" className="scroll-mt-32">
         {a.exercises.map((ex, k) => (
-          <section key={ex.id} id={`${a.slug}-${ex.id}`} aria-labelledby={`${a.slug}-${ex.id}-t`} className="scroll-mt-32 border-t border-line py-10 first:mt-6">
+          <section key={ex.id} id={`${a.slug}-${ex.id}`} data-plan={`Exercice ${k + 1} · ${ex.title}`} aria-labelledby={`${a.slug}-${ex.id}-t`} className="scroll-mt-32 border-t border-line py-10 first:mt-6">
             <h2 id={`${a.slug}-${ex.id}-t`} className="text-xl font-bold tracking-tight sm:text-2xl">
               Exercice {k + 1} · {ex.title}
             </h2>

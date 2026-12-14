@@ -7,11 +7,12 @@ import { LessonStatus } from "@/components/progress/LessonStatus";
 import { SortStudio } from "./SortStudio";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { LessonPosition } from "@/components/ui/Lesson";
+import { PagePlan } from "@/components/ui/PagePlan";
 import { locate } from "@/content/sitemap";
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-20 border-t border-line py-10">
+    <section id={id} data-plan={title} aria-labelledby={`${id}-t`} className="scroll-mt-20 border-t border-line py-10">
       <h2 id={`${id}-t`} className="text-xl font-bold tracking-tight sm:text-2xl">
         {title}
       </h2>
@@ -29,7 +30,8 @@ export function SortLessonPage({ algo }: { algo: SortAlgo }) {
   const loc = locate(l.href);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+    <div data-plan-root className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      <PagePlan />
       <Breadcrumbs trail={loc.trail} />
 
       <header className="py-6">

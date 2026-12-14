@@ -208,6 +208,8 @@ tests/                  algorithms.test.ts
 - `locate(pathname)` in `src/content/sitemap.ts` (pure, tested in `tests/sitemap.test.ts`) gives the section, the breadcrumb trail from Accueil and the lesson position (index / count / prev / next). `subPages(href)` lists a section's pages for the phone menu (lessons carry their chapter for the ✓).
 - `<Breadcrumbs>`: "‹ Parent" on phones, full trail from 640 px. Lessons show "Leçon i sur n" with ‹ › at the top.
 - Navbar on phones / tablets: the current section next to the logo; the menu opens the current section's pages (✓ = lesson done, current page highlighted), focus starts on the current page, Tab stays in header + menu, Escape closes and gives focus back to the button.
+- "Plan de la page" (`src/components/ui/PagePlan.tsx`): a bottom-right button, shown after 480 px of scroll, opens a native modal `<dialog>` listing every `section[data-plan]` inside the closest `[data-plan-root]` (read on click, current section marked). `ui/Lesson` `Section`, the sort pages and the annale exercises set `data-plan`; their roots have `pb-24` so the button never covers the last link.
+- In-page jumps use `jumpTo(id)` / `jumpToTop(root)` from `src/lib/jump.ts`: `history.replaceState` (no new history entry, "back" leaves the page in one step), smooth scroll unless reduced motion, focus moved to the heading. Never use a plain `href="#…"` for in-page navigation.
 
 ## Visual checks
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.
