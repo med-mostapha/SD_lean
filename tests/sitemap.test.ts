@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { chapters } from "@/content/chapters";
 import { annalesMeta } from "@/content/annales/meta";
 import { allPages, lessonPages, locate, subPages, suggest } from "@/content/sitemap";
@@ -78,5 +80,27 @@ describe("404 suggestion", () => {
     expect(suggest("/annales/cc-2019-rattrapage-session-2")?.href).toBe("/annales");
     expect(suggest("/zzzzzzzzzzzzzzzzzzzzzzzzz")).toBeUndefined();
     expect(suggest("/")).toBeUndefined();
+  });
+});
+
+describe("every route of src/app is in the site map", () => {
+  // Routes on disk: every folder of src/app holding a page.tsx.
+  const routes = (dir: string, base = ""): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? routes(join(dir, e.name), `${base}/${e.name}`) : e.name === "page.tsx" ? [base || "/"] : [],
+    );
+  const onDisk = routes(join(__dirname, "../src/app")).sort();
+
+  it("allPages() lists exactly the pages on disk", () => {
+    expect(allPages().map((p) => p.href).sort()).toEqual(onDisk);
+  });
+
+  it("every page but the home has a section and a breadcrumb back to Accueil", () => {
+    for (const r of onDisk.filter((r) => r !== "/")) {
+      const loc = locate(r);
+      expect(loc.section, r).toBeDefined();
+      expect(loc.trail[0], r).toEqual({ href: "/", label: "Accueil" });
+      expect(loc.trail.at(-1)?.label, r).not.toBe("Page introuvable");
+    }
   });
 });

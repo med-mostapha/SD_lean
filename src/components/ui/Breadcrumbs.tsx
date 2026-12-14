@@ -10,7 +10,7 @@ export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
   if (trail.length < 2) return null;
   const parent = [...trail.slice(0, -1)].reverse().find((c) => c.href)!;
   return (
-    <nav aria-label="Fil d'Ariane" className="pt-4 text-sm text-muted sm:pt-6">
+    <nav aria-label="Fil d'Ariane" className="pt-4 text-sm text-muted">
       <Link href={parent.href!} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 hover:text-fg sm:hidden">
         <ChevronLeft className="size-4" aria-hidden />
         {parent.label}
@@ -24,7 +24,7 @@ export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
               </span>
             )}
             {c.href && k < trail.length - 1 ? (
-              <Link href={c.href} className="hover:text-fg">
+              <Link href={c.href} className="inline-flex min-h-11 items-center hover:text-fg">
                 {c.label}
               </Link>
             ) : (

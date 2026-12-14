@@ -14,11 +14,11 @@
   --muted: #5b6478;
 
   /* One meaning per color, everywhere on the site */
-  --active: #0891b2; /* élément courant */
+  --active: #0e7490; /* élément courant (cyan-700: 5:1 on --bg, also under text-bg) */
   --ptr: #7c3aed; /* pointeur */
-  --cmp: #d97706; /* comparaison */
-  --swp: #e11d48; /* échange */
-  --ok: #059669; /* trié / correct */
+  --cmp: #b45309; /* comparaison (amber-700) */
+  --swp: #be123c; /* échange (rose-700) */
+  --ok: #047857; /* trié / correct (emerald-700) */
 
   --grid: rgba(15, 23, 42, 0.05);
   /* Code colors (VS Code Light+) */
@@ -26,7 +26,7 @@
   --tok-type: #0000ff;
   --tok-var: #001080;
   --tok-fn: #795e26;
-  --tok-num: #098658;
+  --tok-num: #067a50;
   --tok-str: #a31515;
   --tok-com: #008000;
   --tok-op: #3b3b3b;

@@ -48,7 +48,7 @@ export function PlayerControls({ p }: { p: StepPlayer }) {
                 type="button"
                 onClick={() => p.setSpeed(k)}
                 aria-pressed={p.speed === k}
-                className={`min-h-9 rounded-md px-2.5 font-mono text-xs ${p.speed === k ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
+                className={`min-h-11 min-w-11 rounded-md px-2.5 font-mono text-xs ${p.speed === k ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
               >
                 {s.label}
               </button>

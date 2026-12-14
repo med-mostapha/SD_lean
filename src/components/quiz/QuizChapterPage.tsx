@@ -148,7 +148,7 @@ export function QuizChapterPage({ slug }: { slug: ChapterSlug }) {
                     <Rich text={q.explain} />
                   </p>
                   {q.review && (
-                    <Link href={q.review.href} className="inline-block text-fg underline underline-offset-4 hover:no-underline">
+                    <Link href={q.review.href} className="inline-flex min-h-11 items-center text-fg underline underline-offset-4 hover:no-underline">
                       Revoir : {q.review.label}
                     </Link>
                   )}

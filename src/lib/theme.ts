@@ -32,3 +32,19 @@ export function useTheme() {
   };
   return { theme, setTheme, toggle: () => setTheme(theme === "dark" ? "light" : "dark") };
 }
+
+/**
+ * Re-applies the saved theme. The <head> script does it before paint; this covers the case where
+ * React renders the whole document again in the browser (after an error during server rendering),
+ * which puts back the data-theme="dark" written in layout.tsx.
+ */
+export function applySavedTheme() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    if ((t === "light" || t === "dark") && document.documentElement.getAttribute("data-theme") !== t) {
+      document.documentElement.setAttribute("data-theme", t);
+    }
+  } catch {
+    /* storage disabled: keep the default */
+  }
+}
