@@ -219,7 +219,11 @@ tests/                  algorithms.test.ts
 - Reduced motion: CSS rule in `globals.css` + `MotionConfig reducedMotion="user"` + `jumpTo`; checked at runtime (0 running animations after a step, 6–12 without).
 - `Providers` re-applies the saved theme in a layout effect (`applySavedTheme`): when React renders the document again on the client (after a server-render error), `<html>` would otherwise fall back to `data-theme="dark"`.
 
-## Visual checks
+## Link preview & analytics
+- Link preview: `src/app/opengraph-image.png` (1200 × 630, ~70 KB) + `opengraph-image.alt.txt`, inherited by every page. Its source is `scripts/og/og.html` (site dark theme, Geist fonts from `node_modules/next`, a real selection-sort step of the course array). To change it: edit the HTML, then `node scripts/og/render.mjs` (headless Chrome renders it, `photocraft-cli convert` writes the PNG; the script stops if a font is missing or the content overflows).
+- `openGraph` (fr_FR, website) and `twitter: summary_large_image` are in the root `metadata`. **No `metadataBase`**: on Vercel, Next.js uses `VERCEL_PROJECT_PRODUCTION_URL` for the absolute image URL; the build notice about it is expected (locally it says localhost).
+- Visitor count: Vercel Web Analytics, `<Analytics />` from `@vercel/analytics/next` at the end of `<body>` under `<Suspense>`. It must be enabled in the Vercel project (Analytics tab). Off Vercel, `/_vercel/insights/script.js` gives a 404 in the console: expected.
+
 Phase 8 sweep (to repeat before a release): every page at 360 px dark, 768 px dark and 1280 px light. Each page is scrolled through, then checked for console errors and warnings, horizontal overflow, controls without an accessible name, duplicate ids, exactly one `<h1>`, heading skips, images without alt, and (below 800 px) touch targets under 44 px. The only accepted results are the sr-only skip link and the 404 response logged on the 404 page.
 Phone/desktop screenshots are taken with headless Chrome over CDP (`google-chrome` is installed): widths 360, 390, 768, 1280, dark and light, plus a check that `scrollWidth <= innerWidth` (no horizontal scroll). Scroll slowly through the page first so `whileInView` animations run.
 

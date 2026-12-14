@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/Providers";
 import { Navbar, NavbarFallback } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
@@ -10,13 +11,26 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const TITLE = "SD Learn — Structures de données animées";
+const DESCRIPTION =
+  "Apprendre la complexité, les pointeurs, les tableaux, les tris, les listes et les piles avec des animations pas à pas, des exemples et des QCM.";
+
+// Link preview: the image is src/app/opengraph-image.png (made from scripts/og/og.html).
+// No metadataBase: on Vercel, Next.js builds the absolute image URL from VERCEL_PROJECT_PRODUCTION_URL.
 export const metadata: Metadata = {
   title: {
-    default: "SD Learn — Structures de données animées",
+    default: TITLE,
     template: "%s · SD Learn",
   },
-  description:
-    "Apprendre la complexité, les pointeurs, les tableaux, les tris, les listes et les piles avec des animations pas à pas, des exemples et des QCM.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "SD Learn",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
@@ -55,6 +69,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <Footer />
         </Providers>
+        {/* Vercel Web Analytics (visitor count, no cookies); enable it in the Vercel project. Reads the URL, so under Suspense. */}
+        <Suspense fallback={null}>
+          <Analytics />
+        </Suspense>
       </body>
     </html>
   );
