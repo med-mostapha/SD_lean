@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { ArrowDownUp, ChevronRight, Gauge, Layers, MemoryStick } from "lucide-react";
 import { chapters, type ChapterSlug } from "@/content/chapters";
 import { chapterPercent, lessonsDone, useProgress } from "@/lib/progress";
+import { useQuizStore } from "@/lib/quiz-progress";
 
 const icons: Record<ChapterSlug, typeof Gauge> = {
   complexite: Gauge,
@@ -15,6 +16,7 @@ const icons: Record<ChapterSlug, typeof Gauge> = {
 
 export function ChapterCards() {
   const progress = useProgress();
+  const quiz = useQuizStore();
 
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
@@ -79,6 +81,7 @@ export function ChapterCards() {
                     transition={{ duration: 0.8, ease: "easeOut" }}
                   />
                 </div>
+                {quiz.chapters[c.slug] && <p className="mt-1.5 text-xs text-muted">Meilleur quiz : {quiz.chapters[c.slug]!.best} %</p>}
               </div>
 
               <span className="flex items-center gap-1 text-sm font-medium" style={{ color: accent }}>
